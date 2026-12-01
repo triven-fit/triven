@@ -1,11 +1,11 @@
 // One-tap Instagram image: route over a map (or your photo, or transparent sticker), activity type, title and stats.
-import { drawRouteMap } from './mapcanvas.js?v=1796134285';
-import { envLabel } from './process.js?v=1796134285';
-import { mainDevice } from './garmin.js?v=1796134285';
-import * as U from './units.js?v=1796134285';
-import { openModal } from './edit.js?v=1796134285';
-import { toast } from './main.js?v=1796134285';
-import { flybyPoints, flybySupported, flybyLength, renderFlyby, FLYBY_MAX } from './flyby.js?v=1796134285';
+import { drawRouteMap } from './mapcanvas.js?v=1796151893';
+import { envLabel } from './process.js?v=1796151893';
+import { mainDevice } from './garmin.js?v=1796151893';
+import * as U from './units.js?v=1796151893';
+import { openModal } from './edit.js?v=1796151893';
+import { toast } from './main.js?v=1796151893';
+import { flybyPoints, flybySupported, flybyLength, renderFlyby, FLYBY_MAX, makePainter, overlayVideo, clipLength } from './flyby.js?v=1796151893';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -146,7 +146,10 @@ export function openIg(a, photos = [], companions = [], onAddPhotos = null, stre
     const pts = flybyPoints(a, streams), fbOk = pts.length >= 20 && flybySupported();
     const fbChip = mk('style', 'flyby', 'Flyby video', !fbOk);
     if (!fbOk) fbChip.title = pts.length < 20 ? 'Needs an activity with GPS' : 'This browser can’t make videos: try the latest Safari or Chrome';
-    row.append(mk('style', 'map', 'Map', !a.track), photoChip, mk('style', 'sticker', 'Transparent sticker'), fbChip, el('span', { style: 'width:14px' }), mk('size', 'post', 'Post 4:5'), mk('size', 'story', 'Story 9:16'));
+    // your own clip with the route over it (still map sticker, or the flyby drawn across the clip); sound kept
+    const clipChip = mk('style', 'clip', 'Over my video', !flybySupported());
+    if (!flybySupported()) clipChip.title = 'This browser can’t make videos: try the latest Safari or Chrome';
+    row.append(mk('style', 'map', 'Map', !a.track), photoChip, mk('style', 'sticker', 'Transparent sticker'), fbChip, clipChip, el('span', { style: 'width:14px' }), mk('size', 'post', 'Post 4:5'), mk('size', 'story', 'Story 9:16'));
     row.querySelectorAll('[data-k=style]').forEach(b => { if (b !== photoChip) b.addEventListener('click', () => { thumbs.hidden = true; }); });
     if (wl) { const t = el('button', { className: 'chip', type: 'button', textContent: wl }); t.setAttribute('aria-pressed', 'true');
       t.onclick = () => { opts.withLine = opts.withLine ? '' : wl; t.setAttribute('aria-pressed', !!opts.withLine); draw(); }; row.append(el('span', { style: 'width:14px' }), t); }
@@ -187,24 +190,74 @@ export function openIg(a, photos = [], companions = [], onAddPhotos = null, stre
     };
     spRange.oninput = spChanged;
     let video = null, stop = null;
+    // ---- over my video ----
+    opts.overlay = pts.length >= 20 ? 'flyby' : 'map';
+    let clip = null, clipSecs = null;
+    const vpick = el('input', { type: 'file', accept: 'video/*', hidden: true });
+    const vname = el('span', { className: 'note', textContent: 'No video chosen' });
+    const ovRow = el('div', { className: 'igfbrow' }, el('span', { textContent: 'On top' }));
+    const ovMk = (val, label, dis) => { const b = el('button', { className: 'chip sm', type: 'button', textContent: label, disabled: dis }); b.setAttribute('aria-pressed', opts.overlay === val);
+      b.onclick = () => { opts.overlay = val; ovRow.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }; return b; };
+    ovRow.append(ovMk('flyby', 'Flyby', pts.length < 20), ovMk('map', 'Map and stats'));
+    const makeClip = el('button', { className: 'btn primary', type: 'button', textContent: 'Make video', disabled: true });
+    const clipPanel = el('div', { className: 'igfb', hidden: true },
+      el('div', { className: 'igfbrow' }, el('button', { className: 'btn sm', type: 'button', textContent: 'Choose video', onclick: () => vpick.click() }), vname),
+      ovRow, makeClip, vpick);
+    vpick.onchange = async () => {
+      const f = vpick.files[0]; if (!f) return;
+      clip = f; clipSecs = null; vname.textContent = f.name + ' · reading…'; makeClip.disabled = true;
+      clipSecs = await clipLength(f);
+      if (clip !== f) return;
+      const tooLong = clipSecs > FLYBY_MAX;
+      vname.textContent = clipSecs == null ? `${f.name}: can’t read this video here` : `${f.name} · ${Math.floor(clipSecs / 60)}:${String(Math.round(clipSecs % 60)).padStart(2, '0')}` + (tooLong ? ': longer than Instagram’s 3 minutes; trim it first' : '');
+      vname.classList.toggle('warn', clipSecs == null || tooLong); makeClip.disabled = clipSecs == null || tooLong;
+      draw();
+    };
+    // a still of the first frame with the overlay, so you can see what you'll get
+    async function clipPreview(sticker) {
+      const [W, H] = opts.size === 'story' ? [1080, 1920] : [1080, 1350];
+      const c = el('canvas', { width: W, height: H, className: 'igcanvas' }), x = c.getContext('2d');
+      x.fillStyle = '#2a2f32'; x.fillRect(0, 0, W, H);
+      if (clip) await new Promise(res => {
+        const v = el('video', { muted: true, playsInline: true, preload: 'auto', src: URL.createObjectURL(clip) });
+        const done = () => { const s = Math.max(W / v.videoWidth, H / v.videoHeight), w = v.videoWidth * s, h = v.videoHeight * s; try { x.drawImage(v, (W - w) / 2, (H - h) / 2, w, h); } catch { /* no frame */ } URL.revokeObjectURL(v.src); res(); };
+        v.onloadeddata = () => { v.currentTime = Math.min(0.5, (v.duration || 1) / 2); }; v.onseeked = done; v.onerror = res; setTimeout(res, 4000);
+      });
+      if (opts.overlay === 'flyby' && pts.length >= 20) { const pz = await makePainter(a, pts, { size: opts.size, withLine: opts.withLine, transparent: true, speedLabel: clipSecs ? `${Math.max(1, Math.round((pz0(pts)) / clipSecs))}× speed` : '' }); pz.paint(x, pts[pts.length - 1].t); }
+      else {   // same fades as the video, so the preview matches
+        let g = x.createLinearGradient(0, 0, 0, 260); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 260);
+        const fy = H * 0.55; g = x.createLinearGradient(0, fy, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.45, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,.75)'); x.fillStyle = g; x.fillRect(0, fy, W, H - fy);
+        x.drawImage(sticker, 0, 0, W, H);
+      }
+      return c;
+    }
+    const pz0 = p => p[p.length - 1].t - p[0].t;
     const share = el('button', { className: 'btn primary', type: 'button', textContent: 'Share' });
     const dl = el('a', { className: 'btn', textContent: 'Download', style: 'text-decoration:none' });
     const note = el('div', { className: 'note', textContent: 'On your phone, Share opens the share sheet: pick Instagram. On a computer, download it and post from your phone.' });
-    body.append(row, thumbs, pop, pick, fbPanel, prev, el('div', { className: 'actions' }, el('button', { className: 'btn', type: 'button', textContent: 'Close', onclick: close }), el('div', { style: 'display:flex;gap:8px' }, dl, share)), note);
+    body.append(row, thumbs, pop, pick, fbPanel, clipPanel, prev, el('div', { className: 'actions' }, el('button', { className: 'btn', type: 'button', textContent: 'Close', onclick: close }), el('div', { style: 'display:flex;gap:8px' }, dl, share)), note);
     let file = null, seq = 0, still = null;
     const base = `triven-${a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
     // the Share and Download buttons follow whatever was made last (image or video); null hides them until a video is made
-    function setFiles(blob, ext = 'png') {
+    function setFiles(blob, ext = 'png', suffix = '-flyby') {
       if (dl.href) { URL.revokeObjectURL(dl.href); dl.removeAttribute('href'); }
       if (!blob) { file = null; dl.hidden = share.hidden = true; return; }
-      const name = `${base}${ext === 'mp4' ? '-flyby' : ''}.${ext}`;
+      const name = `${base}${ext === 'mp4' ? suffix : ''}.${ext}`;
       file = new File([blob], name, { type: blob.type });
       dl.href = URL.createObjectURL(blob); dl.download = name; dl.hidden = false;
       share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
     }
     async function draw() {
       const my = ++seq; stop?.abort();
-      const fb = opts.style === 'flyby'; fbPanel.hidden = !fb;
+      const fb = opts.style === 'flyby'; fbPanel.hidden = !fb; clipPanel.hidden = opts.style !== 'clip';
+      if (opts.style === 'clip') {
+        setFiles(null);
+        const sticker = await renderIg(a, { ...opts, style: 'sticker' }); if (my !== seq) return;
+        const c = await clipPreview(sticker); if (my !== seq) return;
+        still = sticker;
+        prev.replaceChildren(c, el('div', { className: 'igfbnote note', textContent: clip ? 'A still from your video with what goes on top. The video keeps its sound.' : 'Choose a video from this device: the route goes on top, and the video keeps its sound.' }));
+        return;
+      }
       prev.replaceChildren(el('div', { className: 'note', textContent: 'Drawing…' }));
       // the flyby ends on the map image, so draw that either way
       const c = await renderIg(a, fb ? { ...opts, style: 'map' } : opts); if (my !== seq) return;
@@ -213,6 +266,23 @@ export function openIg(a, photos = [], companions = [], onAddPhotos = null, stre
       prev.replaceChildren(c);
       setFiles(await new Promise(r => c.toBlob(r, 'image/png')));
     }
+    makeClip.onclick = async () => {
+      const my = seq; stop = new AbortController();
+      const bar = el('progress', { max: 1, value: 0, className: 'igprog' }), lab = el('div', { className: 'note', textContent: 'Making the video on this device…' });
+      const cancel = el('button', { className: 'btn sm', type: 'button', textContent: 'Stop', onclick: () => stop.abort() });
+      const keep = prev.firstChild; prev.replaceChildren(keep, el('div', { className: 'igfbnote' }, lab, bar, cancel));
+      makeClip.disabled = true;
+      try {
+        const blob = await overlayVideo(clip, a, pts, opts, still, p => { bar.value = p; lab.textContent = `Making the video on this device… ${Math.round(p * 100)}%`; }, stop.signal);
+        if (my !== seq) return;
+        prev.replaceChildren(el('video', { src: URL.createObjectURL(blob), controls: true, autoplay: true, muted: true, loop: true, playsInline: true, className: 'igcanvas' }),
+          blob.lostSound ? el('div', { className: 'note warn', textContent: 'This browser couldn’t keep the video’s sound. Add music in Instagram, or try Safari or Chrome on your phone.' }) : '');
+        setFiles(blob, 'mp4', '-video');
+      } catch (e) {
+        if (my !== seq) return;
+        prev.replaceChildren(keep, el('div', { className: 'note', textContent: e.name === 'AbortError' ? 'Stopped.' : 'Couldn’t make the video: ' + (e.message || e) }));
+      } finally { makeClip.disabled = !clip || clipSecs == null || clipSecs > FLYBY_MAX; }
+    };
     makeBtn.onclick = async () => {
       const my = seq; stop = new AbortController();
       const bar = el('progress', { max: 1, value: 0, className: 'igprog' }), lab = el('div', { className: 'note', textContent: 'Making the video on this device…' });
