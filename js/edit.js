@@ -1,12 +1,12 @@
 // Edit an activity: name, description, visibility, shared fields, gear (per section for multisport), delete. Plus comments.
-import { sb, state, toast, refreshActs, renderActHeader, fetchActivity, VIS, reprocess, raceFlag, pickGear, refreshGear } from './main.js?v=1795708914';
-import { linkActivities, importDecoded } from './pipeline.js?v=1795708914';
-import { decodeFit } from './fit.js?v=1795708914';
-import { shareStreams, ENVS, INDOOR } from './process.js?v=1795708914';
-import { openTrim } from './trim.js?v=1795708914';
-import { openIg } from './ig.js?v=1795708914';
-import * as U from './units.js?v=1795708914';
-import { shareButton, linkUrl } from './profile.js?v=1795708914';
+import { sb, state, toast, refreshActs, renderActHeader, fetchActivity, VIS, reprocess, raceFlag, pickGear, refreshGear } from './main.js?v=1796101108';
+import { linkActivities, importDecoded } from './pipeline.js?v=1796101108';
+import { decodeFit } from './fit.js?v=1796101108';
+import { shareStreams, ENVS, INDOOR } from './process.js?v=1796101108';
+import { openTrim } from './trim.js?v=1796101108';
+import { openIg } from './ig.js?v=1796101108';
+import * as U from './units.js?v=1796101108';
+import { shareButton, linkUrl } from './profile.js?v=1796101108';
 const dayOf = a => new Date(Date.parse(a.start_time) + (a.utc_offset_min || 0) * 60000).toISOString().slice(0, 10);   // activity's local date
 
 const $ = id => document.getElementById(id);
@@ -119,7 +119,7 @@ async function igFor(d) {
   const photos = (await mediaUrls((d.media || []).filter(m => m.kind === 'photo'))).filter(p => p.url);
   const { data: comp } = await sb.rpc('companions', { aid: d.act.id });
   openIg({ ...d.act, sections: d.sections, track: d.act.summary?.track || null }, photos, comp || [],
-    () => openEditor(d, () => { location.hash = '#a/' + d.act.id + '?' + Date.now(); }));
+    () => openEditor(d, () => { location.hash = '#a/' + d.act.id + '?' + Date.now(); }), d.streams);
 }
 async function renderGallery(list) {
   const box = $('mediacard'); box.replaceChildren(); box.hidden = !list.length; if (!list.length) return;

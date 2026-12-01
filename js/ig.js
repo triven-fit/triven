@@ -1,10 +1,11 @@
 // One-tap Instagram image: route over a map (or your photo, or transparent sticker), activity type, title and stats.
-import { drawRouteMap } from './mapcanvas.js?v=1795708914';
-import { envLabel } from './process.js?v=1795708914';
-import { mainDevice } from './garmin.js?v=1795708914';
-import * as U from './units.js?v=1795708914';
-import { openModal } from './edit.js?v=1795708914';
-import { toast } from './main.js?v=1795708914';
+import { drawRouteMap } from './mapcanvas.js?v=1796101108';
+import { envLabel } from './process.js?v=1796101108';
+import { mainDevice } from './garmin.js?v=1796101108';
+import * as U from './units.js?v=1796101108';
+import { openModal } from './edit.js?v=1796101108';
+import { toast } from './main.js?v=1796101108';
+import { flybyPoints, flybySupported, flybyLength, renderFlyby, FLYBY_MAX } from './flyby.js?v=1796101108';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -131,7 +132,7 @@ export function withText(a, comp) {
   const list = names.length === 1 ? names[0] : names.length === 2 ? `${names[0]} & ${names[1]}` : names.length === 3 ? `${names[0]}, ${names[1]} & ${names[2]}` : `${names[0]}, ${names[1]} & ${names.length - 2} others`;
   return `${VERB[a.sport] || 'Trained'} with ${list}`;
 }
-export function openIg(a, photos = [], companions = [], onAddPhotos = null) {
+export function openIg(a, photos = [], companions = [], onAddPhotos = null, streams = null) {
   openModal(async (body, close) => {
     body.append(el('h3', { textContent: 'Instagram post' }));
     const wl = withText(a, companions);
@@ -141,7 +142,11 @@ export function openIg(a, photos = [], companions = [], onAddPhotos = null) {
     const mk = (key, val, label, disabled) => { const b = el('button', { className: 'chip', type: 'button', textContent: label, disabled }); b.setAttribute('aria-pressed', opts[key] === val); b.onclick = () => { opts[key] = val; press(key, b); draw(); }; b.dataset.k = key; return b; };
     const photoChip = mk('style', 'photo', 'My photo');
     photoChip.onclick = () => { if (!opts.photoUrl) { askPhoto(); return; } opts.style = 'photo'; press('style', photoChip); thumbs.hidden = photos.length < 2; draw(); };
-    row.append(mk('style', 'map', 'Map', !a.track), photoChip, mk('style', 'sticker', 'Transparent sticker'), el('span', { style: 'width:14px' }), mk('size', 'post', 'Post 4:5'), mk('size', 'story', 'Story 9:16'));
+    // flyby: needs GPS points with times, and a browser that can encode video
+    const pts = flybyPoints(a, streams), fbOk = pts.length >= 20 && flybySupported();
+    const fbChip = mk('style', 'flyby', 'Flyby video', !fbOk);
+    if (!fbOk) fbChip.title = pts.length < 20 ? 'Needs an activity with GPS' : 'This browser can’t make videos: try the latest Safari or Chrome';
+    row.append(mk('style', 'map', 'Map', !a.track), photoChip, mk('style', 'sticker', 'Transparent sticker'), fbChip, el('span', { style: 'width:14px' }), mk('size', 'post', 'Post 4:5'), mk('size', 'story', 'Story 9:16'));
     row.querySelectorAll('[data-k=style]').forEach(b => { if (b !== photoChip) b.addEventListener('click', () => { thumbs.hidden = true; }); });
     if (wl) { const t = el('button', { className: 'chip', type: 'button', textContent: wl }); t.setAttribute('aria-pressed', 'true');
       t.onclick = () => { opts.withLine = opts.withLine ? '' : wl; t.setAttribute('aria-pressed', !!opts.withLine); draw(); }; row.append(el('span', { style: 'width:14px' }), t); }
@@ -163,21 +168,67 @@ export function openIg(a, photos = [], companions = [], onAddPhotos = null) {
         el('button', { className: 'btn sm', type: 'button', textContent: 'Cancel', onclick: () => { pop.hidden = true; } })));
     const askPhoto = () => { pop.hidden = false; };
     const prev = el('div', { className: 'igprev' }, el('div', { className: 'note', textContent: 'Drawing…' }));
+    // flyby speed: 5x to 100x real time; starts near a 30-second video
+    const runSecs = pts.length ? pts[pts.length - 1].t - pts[0].t : 0;
+    opts.speed = Math.min(100, Math.max(5, Math.round(runSecs / 30 / 5) * 5 || 5));
+    const spRange = el('input', { type: 'range', min: 5, max: 100, step: 1, value: opts.speed, className: 'igspeed', 'aria-label': 'Speed' });
+    const spVal = el('b', { className: 'igspval' }), spLen = el('span', { className: 'note' });
+    const makeBtn = el('button', { className: 'btn primary', type: 'button', textContent: 'Make video' });
+    const fbPanel = el('div', { className: 'igfb', hidden: true },
+      el('div', { className: 'igfbrow' }, el('span', { textContent: 'Speed' }), spRange, spVal),
+      el('div', { className: 'igfbrow' }, ...[5, 10, 20, 50, 100].map(v => el('button', { className: 'chip sm', type: 'button', textContent: v + '×', onclick: () => { spRange.value = v; spChanged(); } })), spLen),
+      makeBtn);
+    const spChanged = () => {
+      opts.speed = +spRange.value; spVal.textContent = opts.speed + '×';
+      const L = flybyLength(pts, opts.speed), m = Math.floor(L / 60), s = Math.round(L % 60);
+      const tooLong = L > FLYBY_MAX;
+      spLen.textContent = `Video ${m}:${String(s).padStart(2, '0')}` + (tooLong ? ': too long for Instagram (3 minutes at most), speed it up' : L > 60 ? ' · Reels take up to 3 min; Stories cut at 60 s' : '');
+      spLen.classList.toggle('warn', tooLong); makeBtn.disabled = tooLong; video = null; setFiles(null);
+    };
+    spRange.oninput = spChanged;
+    let video = null, stop = null;
     const share = el('button', { className: 'btn primary', type: 'button', textContent: 'Share' });
     const dl = el('a', { className: 'btn', textContent: 'Download', style: 'text-decoration:none' });
     const note = el('div', { className: 'note', textContent: 'On your phone, Share opens the share sheet: pick Instagram. On a computer, download it and post from your phone.' });
-    body.append(row, thumbs, pop, pick, prev, el('div', { className: 'actions' }, el('button', { className: 'btn', type: 'button', textContent: 'Close', onclick: close }), el('div', { style: 'display:flex;gap:8px' }, dl, share)), note);
-    let file = null, seq = 0;
-    async function draw() {
-      const my = ++seq; prev.replaceChildren(el('div', { className: 'note', textContent: 'Drawing…' }));
-      const c = await renderIg(a, opts); if (my !== seq) return;
-      c.className = 'igcanvas'; prev.replaceChildren(c);
-      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
-      const name = `triven-${a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.png`;
-      file = new File([blob], name, { type: 'image/png' });
-      if (dl.href) URL.revokeObjectURL(dl.href); dl.href = URL.createObjectURL(blob); dl.download = name;
+    body.append(row, thumbs, pop, pick, fbPanel, prev, el('div', { className: 'actions' }, el('button', { className: 'btn', type: 'button', textContent: 'Close', onclick: close }), el('div', { style: 'display:flex;gap:8px' }, dl, share)), note);
+    let file = null, seq = 0, still = null;
+    const base = `triven-${a.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;
+    // the Share and Download buttons follow whatever was made last (image or video); null hides them until a video is made
+    function setFiles(blob, ext = 'png') {
+      if (dl.href) { URL.revokeObjectURL(dl.href); dl.removeAttribute('href'); }
+      if (!blob) { file = null; dl.hidden = share.hidden = true; return; }
+      const name = `${base}${ext === 'mp4' ? '-flyby' : ''}.${ext}`;
+      file = new File([blob], name, { type: blob.type });
+      dl.href = URL.createObjectURL(blob); dl.download = name; dl.hidden = false;
       share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
     }
+    async function draw() {
+      const my = ++seq; stop?.abort();
+      const fb = opts.style === 'flyby'; fbPanel.hidden = !fb;
+      prev.replaceChildren(el('div', { className: 'note', textContent: 'Drawing…' }));
+      // the flyby ends on the map image, so draw that either way
+      const c = await renderIg(a, fb ? { ...opts, style: 'map' } : opts); if (my !== seq) return;
+      c.className = 'igcanvas'; still = c;
+      if (fb) { spChanged(); prev.replaceChildren(c, el('div', { className: 'igfbnote note', textContent: 'The video traces your route at this speed, then ends on this image.' })); return; }
+      prev.replaceChildren(c);
+      setFiles(await new Promise(r => c.toBlob(r, 'image/png')));
+    }
+    makeBtn.onclick = async () => {
+      const my = seq; stop = new AbortController();
+      const bar = el('progress', { max: 1, value: 0, className: 'igprog' }), lab = el('div', { className: 'note', textContent: 'Making the video on this device…' });
+      const cancel = el('button', { className: 'btn sm', type: 'button', textContent: 'Stop', onclick: () => stop.abort() });
+      prev.replaceChildren(still, el('div', { className: 'igfbnote' }, lab, bar, cancel));
+      makeBtn.disabled = spRange.disabled = true;
+      try {
+        const blob = await renderFlyby(a, pts, opts, still, p => { bar.value = p; lab.textContent = `Making the video on this device… ${Math.round(p * 100)}%`; }, stop.signal);
+        if (my !== seq) return;
+        video = el('video', { src: URL.createObjectURL(blob), controls: true, autoplay: true, muted: true, loop: true, playsInline: true, className: 'igcanvas' });
+        prev.replaceChildren(video); setFiles(blob, 'mp4');
+      } catch (e) {
+        if (my !== seq) return;
+        prev.replaceChildren(still, el('div', { className: 'note', textContent: e.name === 'AbortError' ? 'Stopped.' : 'Couldn’t make the video: ' + (e.message || e) }));
+      } finally { makeBtn.disabled = flybyLength(pts, opts.speed) > FLYBY_MAX; spRange.disabled = false; }
+    };
     share.onclick = async () => { if (!file) return; try { await navigator.share({ files: [file], title: a.name }); } catch (e) { if (e.name !== 'AbortError') toast('Sharing failed: download it instead'); } };
     draw();
   });

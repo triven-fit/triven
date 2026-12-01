@@ -17,6 +17,11 @@ export function fitView(track, w, h, pad) {
   const cx = (wx(lo0, z) + wx(lo1, z)) / 2, cy = (wy(la0, z) + wy(la1, z)) / 2;
   return { z, ox: cx - w / 2, oy: cy - h / 2 };
 }
+// lat/lon -> canvas position for the same view drawRouteMap uses with these arguments
+export function projector(track, x, y, w, h, pad) {
+  const v = fitView(track, w, h, pad);
+  return (lat, lon) => [x + wx(lon, v.z) - v.ox, y + wy(lat, v.z) - v.oy];
+}
 // sectionSports: array mapping section index -> sport, to colour the line; colour: single colour override
 export async function drawRouteMap(ctx, track, x, y, w, h, { dark = true, pad = 40, sectionSports = null, colour = null, width = 6, glow = true, tiles = true, dim = 0 } = {}) {
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
