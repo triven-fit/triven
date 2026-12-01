@@ -1,5 +1,5 @@
 // Training log: period totals, fitness, volume chart, calendar, bests, gear.
-import * as U from './units.js?v=1796101108';
+import * as U from './units.js?v=1796134285';
 const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let bound=false;
 export function mountLog(D){
@@ -59,7 +59,7 @@ function renderTotals(){
     const s2=document.createElement('div');s2.className='s';s2.textContent=sub;c.append(h,d,s2);el.append(c)};
   card('All sports',null,T.all,`${T.all.n} ${T.all.n===1?'activity':'activities'}${T.all.multi?` (${T.all.multi} multisport)`:''} · ${fmtHM(T.all.time)} · ${U.elev(T.all.elev)}`);
   Object.entries(SP).forEach(([k,v])=>{const t=T[k];if(k==='other'&&!t.n)return;card(v.name,v.v,t,t.n?`${t.n} · ${fmtHM(t.time)} · ${U.elev(t.elev)}${k==='run'&&t.dist?` · ${pace(t.time,t.dist)}`:''}${k==='bike'&&t.dist?` · ${U.speed(t.time,t.dist)}`:''}`:'No activities')});
-  $('totNote').textContent=(P.type==='month'||P.type==='custom'?'Weeks that run into the previous or next month only count the days inside this period. ':'')+(T.all.multi?'Multisport races count once as an activity, and each section is added to its own sport: the run legs go into Run and the ride into Bike. Transition time counts towards All sports only.':'Multisport races count once as an activity, and each section is added to its own sport.');
+  $('totNote').textContent=(P.type==='month'||P.type==='custom'?'Each weekly bar is the whole week, even where it runs into the month before or after; the totals above count only this period. ':'')+(T.all.multi?'Multisport races count once as an activity, and each section is added to its own sport: the run legs go into Run and the ride into Bike. Transition time counts towards All sports only.':'Multisport races count once as an activity, and each section is added to its own sport.');
   renderVolume(s,e);
 }
 
@@ -72,12 +72,13 @@ function buckets(s,e){
   if(P.type==='custom'&&days<=31){for(let t=s;t<e;t+=DAY){const d=new Date(t);out.push([t,t+DAY,`${d.getUTCDate()} ${MON[d.getUTCMonth()]}`])}return ['Daily distance',out]}
   if(P.type==='custom'&&days>3*366){let y=new Date(s).getUTCFullYear();for(let t=Date.UTC(y,0,1);t<e;t=Date.UTC(++y,0,1))out.push([t,Date.UTC(y+1,0,1),String(y)]);return ['Yearly distance',out]}
   if(P.type==='year'||days>120){let d=new Date(s);let t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);while(t<e){const n=new Date(t);const t2=Date.UTC(n.getUTCFullYear(),n.getUTCMonth()+1,1);out.push([t,t2,MON[n.getUTCMonth()]+(P.type==='custom'&&new Date(s).getUTCFullYear()!==new Date(e-DAY).getUTCFullYear()?` ${String(n.getUTCFullYear()).slice(2)}`:'')]);t=t2}return ['Monthly distance',out]}
-  for(let t=mondayOf(s);t<e;t+=7*DAY){const d=new Date(t);out.push([t,t+7*DAY,`${d.getUTCDate()} ${MON[d.getUTCMonth()]}`])} return ['Weekly distance (weeks start Monday)',out];
+  for(let t=mondayOf(s);t<e;t+=7*DAY){const d=new Date(t);out.push([t,t+7*DAY,`${d.getUTCDate()} ${MON[d.getUTCMonth()]}`,true])} return ['Weekly distance (weeks start Monday)',out];
 }
 function renderVolume(s,e){
   const [title,B]=buckets(s,e);$('volTitle').textContent=title;
   const keys=Object.keys(SP);
-  const data=B.map(([a,b,l])=>{const o={l,a,b};keys.forEach(k=>o[k]=0);A.filter(x=>x.t>=Math.max(a,s)&&x.t<Math.min(b,e)).forEach(x=>parts(x).forEach(p=>o[p.sport]+=U.toD(p.dist)));return o});
+  // a weekly bar is always the whole week, even when it runs into the month before or after
+  const data=B.map(([a,b,l,whole])=>{const o={l,a,b};keys.forEach(k=>o[k]=0);A.filter(x=>whole?x.t>=a&&x.t<b:x.t>=Math.max(a,s)&&x.t<Math.min(b,e)).forEach(x=>parts(x).forEach(p=>o[p.sport]+=U.toD(p.dist)));return o});
   const used=keys.filter(k=>data.some(d=>d[k]>0));
   const lg=$('volLegend');lg.replaceChildren();used.forEach(k=>{const s2=document.createElement('span');const i=document.createElement('i');i.style.background=`var(${SP[k].v})`;i.style.height='10px';i.style.width='10px';s2.append(i,document.createTextNode(SP[k].name));lg.append(s2)});
   const host=$('volchart');host.replaceChildren();host.style.position='relative';
