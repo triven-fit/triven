@@ -1,8 +1,8 @@
 // Training log → Activities: search and filter every activity, with totals for what matches.
 // Words in the search box must all match (names, descriptions, private notes, type, race distance, gear, month and year).
-import { state, raceFlag } from './main.js?v=1796151893';
-import { envLabel } from './process.js?v=1796151893';
-import * as U from './units.js?v=1796151893';
+import { state, raceFlag } from './main.js?v=1796278403';
+import { envLabel } from './process.js?v=1796278403';
+import * as U from './units.js?v=1796278403';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => k != null && e.append(k)); return e; };
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -15,7 +15,7 @@ const F = { q: '', sport: 'all', race: false, period: 'any', from: '', to: '', m
 const local = a => new Date(Date.parse(a.start_time) + (a.utc_offset_min || 0) * 60000);
 const timeOf = a => a.sport === 'multi' ? +a.elapsed_s : +(a.moving_s || a.elapsed_s);
 function typeOf(a) {
-  if (a.sport === 'multi') { const t = (a.summary?.distanceClass ? a.summary.distanceClass + ' ' : '') + (a.multisport_profile && a.multisport_profile !== 'other' ? a.multisport_profile : 'multisport'); return t[0].toUpperCase() + t.slice(1); }
+  if (a.sport === 'multi') { const t = (a.multisport_profile === 'samla' && a.summary?.distanceClass ? a.summary.distanceClass : (a.summary?.distanceClass ? a.summary.distanceClass + ' ' : '') + (a.multisport_profile && a.multisport_profile !== 'other' ? a.multisport_profile : 'multisport')); return t[0].toUpperCase() + t.slice(1); }
   const s0 = (a.activity_sections || []).find(s => s.sport !== 'transition');
   return envLabel(a.sport, s0?.summary?.env);
 }

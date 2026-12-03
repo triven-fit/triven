@@ -1,45 +1,45 @@
-import './busy.js?v=1796151893';
-import './pull.js?v=1796151893';   // pull down from the top to sync   // first: makes slow buttons grey out while they work
-import { isGarmin } from './garmin.js?v=1796151893';
+import './busy.js?v=1796278403';
+import './pull.js?v=1796278403';   // pull down from the top to sync   // first: makes slow buttons grey out while they work
+import { isGarmin } from './garmin.js?v=1796278403';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/+esm';
-import { decodeFit } from './fit.js?v=1796151893';
+import { decodeFit } from './fit.js?v=1796278403';
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.2/+esm';
 export { JSZip };
-import { processFit, shareStreams, rows, makeTrack, detectDriving, trimMessages, envLabel } from './process.js?v=1796151893';
-import { mountActivity } from './activity.js?v=1796151893';
-import { mountLog } from './log.js?v=1796151893';
-import { mountGear } from './gear.js?v=1796151893';
-import { mountClub } from './club.js?v=1796151893';
-import { mountClubPage, mountJoin } from './clubs.js?v=1796151893';
-import { mountRelay } from './relay.js?v=1796151893';
-import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796151893';
-import { SWIM_DISTANCES, bestOverDistance } from './process.js?v=1796151893';
-import { setUnits, dist as uDist } from './units.js?v=1796151893';
-import { prettyOf, curRoute, rememberLink } from './urls.js?v=1796151893';
-import { openLink } from './profile.js?v=1796151893';
-import { mountBests, applyIgnores, backLabel } from './bests.js?v=1796151893';
-import { mountRaces } from './races.js?v=1796151893';
-import { weatherBackfill } from './weather.js?v=1796151893';
-import { initNotifications } from './notify.js?v=1796151893';
-import { initAccountData } from './account.js?v=1796151893';
-import { openFeedback } from './feedback.js?v=1796151893';
-import { mountAdmin, countVisit } from './admin.js?v=1796151893';
-import './racehist.js?v=1796151893';   // race history card on race pages
-import { mountActivities } from './actlist.js?v=1796151893';
-import { installHint } from './install.js?v=1796151893';
-import { openWelcome } from './settings.js?v=1796151893';
-import './swimview.js?v=1796151893';
-import './trophies.js?v=1796151893';
-import { mountFeed } from './feed.js?v=1796151893';
-import { enrichOut, saveProcessed, importDecoded, mergeMessages, pickGearFrom, gearRoles } from './pipeline.js?v=1796151893';
-import { perfData } from './perf.js?v=1796151893';
-import { loadData } from './load.js?v=1796151893';
-import { checkOnOpen, paintConnections } from './sync.js?v=1796151893';
-import { mountManual } from './manual.js?v=1796151893';
-import { mountCal } from './cal.js?v=1796151893';
-import { settingsAt } from './athlete.js?v=1796151893';
-import { initSettings, DEFAULTS, ageOn } from './settings.js?v=1796151893';
-import { offerCombine } from './edit.js?v=1796151893';
+import { processFit, shareStreams, rows, makeTrack, detectDriving, trimMessages, envLabel } from './process.js?v=1796278403';
+import { mountActivity } from './activity.js?v=1796278403';
+import { mountLog } from './log.js?v=1796278403';
+import { mountGear } from './gear.js?v=1796278403';
+import { mountClub } from './club.js?v=1796278403';
+import { mountClubPage, mountJoin } from './clubs.js?v=1796278403';
+import { mountRelay } from './relay.js?v=1796278403';
+import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796278403';
+import { SWIM_DISTANCES, bestOverDistance } from './process.js?v=1796278403';
+import { setUnits, dist as uDist } from './units.js?v=1796278403';
+import { prettyOf, curRoute, rememberLink } from './urls.js?v=1796278403';
+import { openLink } from './profile.js?v=1796278403';
+import { mountBests, applyIgnores, backLabel } from './bests.js?v=1796278403';
+import { mountRaces } from './races.js?v=1796278403';
+import { weatherBackfill } from './weather.js?v=1796278403';
+import { initNotifications } from './notify.js?v=1796278403';
+import { initAccountData } from './account.js?v=1796278403';
+import { openFeedback } from './feedback.js?v=1796278403';
+import { mountAdmin, countVisit } from './admin.js?v=1796278403';
+import './racehist.js?v=1796278403';   // race history card on race pages
+import { mountActivities } from './actlist.js?v=1796278403';
+import { installHint } from './install.js?v=1796278403';
+import { openWelcome } from './settings.js?v=1796278403';
+import './swimview.js?v=1796278403';
+import './trophies.js?v=1796278403';
+import { mountFeed } from './feed.js?v=1796278403';
+import { enrichOut, saveProcessed, importDecoded, mergeMessages, pickGearFrom, gearRoles } from './pipeline.js?v=1796278403';
+import { perfData } from './perf.js?v=1796278403';
+import { loadData } from './load.js?v=1796278403';
+import { checkOnOpen, paintConnections } from './sync.js?v=1796278403';
+import { mountManual } from './manual.js?v=1796278403';
+import { mountCal } from './cal.js?v=1796278403';
+import { settingsAt } from './athlete.js?v=1796278403';
+import { initSettings, DEFAULTS, ageOn } from './settings.js?v=1796278403';
+import { offerCombine } from './edit.js?v=1796278403';
 
 // Public project settings. The publishable key is safe in the browser: row level security decides what each user can read or write.
 const SUPABASE_URL = 'https://ksubeokekwflqnmzsune.supabase.co';
@@ -452,7 +452,7 @@ export function renderActHeader(act, sections) {
   const tags = $('actTags'); tags.replaceChildren();
   const T = { run: 'Run', bike: 'Ride', swim: 'Swim', other: 'Workout' };
   const add = t => { const s = document.createElement('span'); s.className = 'tag'; s.textContent = t; tags.append(s); };
-  if (act.sport === 'multi') { add((act.summary?.distanceClass ? act.summary.distanceClass + ' ' : '') + (act.multisport_profile === 'other' ? 'Multisport' : act.multisport_profile)); if (act.summary?.linked) add(`Joined from ${act.summary.linked.parts.length} files`); add(sections.filter(s => s.sport !== 'transition').map(s => T[s.sport] === 'Ride' ? 'Bike' : T[s.sport]).join(' · ')); }
+  if (act.sport === 'multi') { add(act.multisport_profile === 'samla' && act.summary?.distanceClass ? act.summary.distanceClass : (act.summary?.distanceClass ? act.summary.distanceClass + ' ' : '') + (act.multisport_profile === 'other' ? 'Multisport' : act.multisport_profile)); if (act.summary?.linked) add(`Joined from ${act.summary.linked.parts.length} files`); add(sections.filter(s => s.sport !== 'transition').map(s => T[s.sport] === 'Ride' ? 'Bike' : T[s.sport]).join(' · ')); }
   else add(sections[0] ? envLabel(sections.find(s => s.sport !== 'transition')?.sport || act.sport, sections.find(s => s.sport !== 'transition')?.summary?.env) : (T[act.sport] || 'Workout'));
   if (act.athlete && act.owner !== state.user.id) add(act.athlete);
   if (act.indoor && act.sport === 'multi') add('Indoor');

@@ -1,5 +1,5 @@
-import { snapToTrack, pathLength } from './track.js?v=1796151893';
-import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796151893';
+import { snapToTrack, pathLength } from './track.js?v=1796278403';
+import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796278403';
 // Triven: turn a decoded FIT file into activity rows, streams and best efforts.
 // Pure functions only (no network), so the same code runs in the browser and in tests.
 
@@ -31,7 +31,7 @@ export function envLabel(sport, env) {
   const L = { run: { road: 'Run', trail: 'Trail run', track: 'Track run', treadmill: 'Treadmill run' },
     bike: { road: 'Ride', gravel: 'Gravel ride', mtb: 'Mountain bike ride', indoor: 'Indoor ride', virtual: 'Virtual ride' },
     swim: { pool: 'Pool swim', open_water: 'Open water swim' } };
-  return L[sport]?.[env] || { run: 'Run', bike: 'Ride', swim: 'Swim', transition: 'Transition' }[sport] || 'Workout';
+  return L[sport]?.[env] || (env === 'kayak' ? 'Kayak' : null) || { run: 'Run', bike: 'Ride', swim: 'Swim', transition: 'Transition' }[sport] || 'Workout';
 }
 function envFromFit(sport, sub, gps, elapsed) {
   const s = String(sub || '').toLowerCase();
@@ -50,6 +50,8 @@ export function multisportProfile(seq) {
   if (s === 'bike-run' || s === 'run-bike') return 'brick';
   // swimrun: four or more legs alternating swim and run
   if (legs.length >= 4 && legs.every(x => x === 'swim' || x === 'run') && legs.every((x, i) => i === 0 || x !== legs[i - 1])) return 'swimrun';
+  // Samla (Qatar): swim, run, mountain bike, kayak, mountain bike, run; any file with all four counts
+  if (['swim', 'run', 'bike', 'kayak'].every(k => legs.includes(k))) return 'samla';
   return 'other';
 }
 // race distance from leg distances (metres): standard ITU/World Triathlon and duathlon distances, with generous ranges
@@ -65,6 +67,7 @@ export function distanceClass(profile, sections) {
     return bestN >= 2 ? best : null; };
   if (profile === 'triathlon' && d.length === 3) return pick(TRI_CLASSES, d);
   if (profile === 'duathlon' && d.length === 3) return pick(DU_CLASSES, d);
+  if (profile === 'samla') { const tot = d.reduce((a, b) => a + b, 0); return tot >= 75000 && tot <= 130000 ? 'Samla 100' : tot >= 160000 && tot <= 240000 ? 'Samla 200' : null; }
   return null;
 }
 
@@ -117,6 +120,7 @@ export function processFit(messages, opts = {}) {
       avgGct: r(s.avgStanceTime, 1), avgGctBal: r(s.avgStanceTimeBalance, 2), avgVo: r(s.avgVerticalOscillation, 1), avgStride: r(s.avgStepLength, 0),
       poolLength: s.poolLength ?? null, numLengths: s.numActiveLengths ?? null, avgStrokeRate: s.avgCadence ?? null, swolf: s.avgSwolf ?? null,
       subSport: s.subSport ?? null,
+      fitSport: s.sport ?? null,
     },
   }));
   const secAt = t => { for (let i = sections.length - 1; i >= 0; i--) if (t >= sections[i].start_offset_s - 0.5) return i; return 0; };
@@ -142,7 +146,8 @@ export function processFit(messages, opts = {}) {
   sections.forEach((s, i) => {
     const a = s.start_offset_s, b = a + s.elapsed_s, inSec = recs.filter(x => x.t >= a && x.t <= b);
     const gps = inSec.filter(x => x.lat != null).length > Math.max(10, inSec.length * 0.2);
-    s.summary.env = (opts.env && opts.env[i]) || envFromFit(s.sport, s.summary.subSport, gps, s.elapsed_s);
+    s.summary.env = (opts.env && opts.env[i]) || envFromFit(s.sport, s.summary.subSport, gps, s.elapsed_s)
+      || (s.sport === 'other' && /kayak|paddl|canoe/i.test(String(s.summary.fitSport || '') + ' ' + String(s.summary.subSport || '')) ? 'kayak' : null);   // kayaking: an 'other' leg labelled Kayak
     s.summary.gps = gps;
     if (s.sport === 'run' && s.summary.env === 'track' && gps) {
       const snap = snapToTrack(inSec.map(x => x.lat), inSec.map(x => x.lon));
@@ -199,14 +204,14 @@ export function processFit(messages, opts = {}) {
   const totalElapsed = sections.reduce((a, s) => Math.max(a, s.start_offset_s + s.elapsed_s), 0);
   const sum = k => sections.reduce((a, s) => a + (s[k] || 0), 0);
   const hrW = sections.filter(s => s.avg_hr).reduce((a, s) => a + s.avg_hr * s.elapsed_s, 0) / Math.max(1, sections.filter(s => s.avg_hr).reduce((a, s) => a + s.elapsed_s, 0));
-  const profile = isMulti ? multisportProfile(sections.map(s => s.sport)) : null;
+  const profile = isMulti ? multisportProfile(sections.map(s => s.summary.env === 'kayak' ? 'kayak' : s.sport)) : null;
   const indoor = real.length > 0 && real.every(s => INDOOR.has(s.summary.env));
   const local = new Date(startMs + utcOffsetMin * 60000);
   const hh = local.getUTCHours();
   const part = hh < 12 ? 'Morning' : hh < 17 ? 'Afternoon' : hh < 21 ? 'Evening' : 'Night';
   const label = { run: 'Run', bike: 'Ride', swim: 'Swim', other: 'Workout' };
   const dClass = isMulti ? distanceClass(profile, sections) : null;
-  const name = isMulti ? `${part} ${indoor ? 'Indoor ' : ''}${dClass ? dClass + ' ' : ''}${profile === 'other' ? 'Multisport' : (dClass ? profile : profile[0].toUpperCase() + profile.slice(1))}` : `${part} ${real[0] ? envLabel(real[0].sport, real[0].summary.env).replace(/\b\w/g, c => c.toUpperCase()) : label[sport] || 'Workout'}`;
+  const name = profile === 'samla' ? (dClass || 'Samla') : isMulti ? `${part} ${indoor ? 'Indoor ' : ''}${dClass ? dClass + ' ' : ''}${profile === 'other' ? 'Multisport' : (dClass ? profile : profile[0].toUpperCase() + profile.slice(1))}` : `${part} ${real[0] ? envLabel(real[0].sport, real[0].summary.env).replace(/\b\w/g, c => c.toUpperCase()) : label[sport] || 'Workout'}`;
   const devices = (messages.deviceInfoMesgs || []);
   const creator = devices.find(d => d.deviceIndex === 'creator') || {};
   const sensors = [...new Set(devices.filter(d => d.garminProduct && d.garminProduct !== creator.garminProduct && d.sourceType !== 'local').map(d => String(d.garminProduct)))];

@@ -4,17 +4,17 @@
 // Forecast: the fitness/fatigue model (load.js) run forward from today. "As you are" repeats your average daily load of the
 // last 4 weeks. The taper suggestion is the smallest cut to that load over the final days (10 for an A race, 5 for a B)
 // that brings race-day form into the Fresh band (+5 or more). C races aren't tapered for.
-import { sb, state, toast, raceFlag } from './main.js?v=1796151893';
-import { openModal } from './edit.js?v=1796151893';
-import { pmc, formBand } from './load.js?v=1796151893';
-import { DEFAULTS } from './settings.js?v=1796151893';
-import * as U from './units.js?v=1796151893';
+import { sb, state, toast, raceFlag } from './main.js?v=1796278403';
+import { openModal } from './edit.js?v=1796278403';
+import { pmc, formBand } from './load.js?v=1796278403';
+import { DEFAULTS } from './settings.js?v=1796278403';
+import * as U from './units.js?v=1796278403';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => k != null && e.append(k)); return e; };
 const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDur = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 const parseDur = v => { const p = String(v || '').trim().split(':').map(Number); if (!p.length || p.some(x => Number.isNaN(x))) return null; return p.reduce((a, x) => a * 60 + x, 0) || null; };
-export const KINDS = [['triathlon', 'Triathlon'], ['duathlon', 'Duathlon'], ['aquathlon', 'Aquathlon'], ['aquabike', 'Aquabike'], ['run', 'Run'], ['ride', 'Ride'], ['swim', 'Swim'], ['other', 'Other']];
+export const KINDS = [['triathlon', 'Triathlon'], ['duathlon', 'Duathlon'], ['aquathlon', 'Aquathlon'], ['aquabike', 'Aquabike'], ['samla', 'Samla'], ['run', 'Run'], ['ride', 'Ride'], ['swim', 'Swim'], ['other', 'Other']];
 const KIND = Object.fromEntries(KINDS);
 const PRI = { A: 'A race: the one that matters', B: 'B race: important, short taper', C: 'C race: training race, no taper' };
 const now = new Date(), TODAY = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
