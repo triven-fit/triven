@@ -1,18 +1,19 @@
 // Edit an activity: name, description, visibility, shared fields, gear (per section for multisport), delete. Plus comments.
-import { sb, state, toast, refreshActs, renderActHeader, fetchActivity, VIS, reprocess, raceFlag, pickGear, refreshGear } from './main.js?v=1796278403';
-import { linkActivities, importDecoded } from './pipeline.js?v=1796278403';
-import { decodeFit } from './fit.js?v=1796278403';
-import { shareStreams, ENVS, INDOOR } from './process.js?v=1796278403';
-import { openTrim } from './trim.js?v=1796278403';
-import { openIg } from './ig.js?v=1796278403';
-import * as U from './units.js?v=1796278403';
-import { shareButton, linkUrl } from './profile.js?v=1796278403';
+import { sb, state, toast, refreshActs, renderActHeader, fetchActivity, VIS, reprocess, raceFlag, pickGear, refreshGear } from './main.js?v=1796283700';
+import { linkActivities, importDecoded } from './pipeline.js?v=1796283700';
+import { decodeFit } from './fit.js?v=1796283700';
+import { shareStreams, ENVS, INDOOR } from './process.js?v=1796283700';
+import { openTrim } from './trim.js?v=1796283700';
+import { openIg } from './ig.js?v=1796283700';
+import * as U from './units.js?v=1796283700';
+import { shareButton, linkUrl } from './profile.js?v=1796283700';
 const dayOf = a => new Date(Date.parse(a.start_time) + (a.utc_offset_min || 0) * 60000).toISOString().slice(0, 10);   // activity's local date
 
 const $ = id => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
 const SHARE = [['map', 'Map and route'], ['pace', 'Pace and speed'], ['hr', 'Heart rate'], ['power', 'Power'], ['cadence', 'Cadence'], ['dynamics', 'Running dynamics (ground contact, balance, oscillation)'], ['description', 'Description']];
 const SPORTNAME = { run: 'Run', bike: 'Bike', swim: 'Swim' };
+const DIST_ENVS = new Set(['treadmill', 'indoor', 'virtual']);   // legs whose distance you can type in
 let cur = null;
 // flag/unflag a race; gear that was the automatic choice swaps to your race (or everyday) default
 async function setRace(data, v) {
@@ -205,12 +206,14 @@ export function openEditor(data, onSaved) {
         // treadmill: what the machine said, so the watch's distance (and every pace and lap) can be corrected
         const dist = el('input', { type: 'number', min: 0.1, step: 0.01, value: s.distance_m ? U.toD(s.distance_m).toFixed(2) : '', style: 'width:110px' });
         const watch = s.summary?.watchDistance;
-        const fixRow = el('label', { className: 'mf', style: 'margin-top:6px' }, 'Treadmill distance', dist, U.dU(), watch ? el('span', { className: 'muted', textContent: ` (watch said ${U.dist(watch)})` }) : null);
-        const showFix = () => { fixRow.hidden = sel.value !== 'treadmill'; }; sel.addEventListener('change', showFix); showFix();
+        const fixLab = el('span');
+        const fixRow = el('label', { className: 'mf', style: 'margin-top:6px' }, fixLab, dist, U.dU(), watch ? el('span', { className: 'muted', textContent: ` (watch said ${U.dist(watch)})` }) : null);
+        // indoor rides too: the distance the trainer, bike or app showed (often none from the watch)
+        const showFix = () => { fixRow.hidden = !DIST_ENVS.has(sel.value); fixLab.textContent = sel.value === 'treadmill' ? 'Treadmill distance' : 'Distance'; }; sel.addEventListener('change', showFix); showFix();
         typeInputs.push({ sec: s, sel, dist });
         typeSec.append(el('label', { className: 'f', style: 'margin-top:8px' }, `${SPORTNAME[s.sport]}${tot[s.sport] > 1 ? ' ' + cnt[s.sport] : ''}${s.distance_m ? ` · ${U.dist(s.distance_m)}` : ''}`, sel), fixRow); });
       if (!real.length) typeSec.hidden = true;
-      typeSec.append(el('div', { className: 'note', textContent: 'Track snaps your GPS onto the 400 m track and measures the distance round lane 1. For a treadmill run, enter the distance the treadmill showed: the leg’s pace, laps and stride are rescaled to match. Treadmill and indoor rides don’t count towards distance bests (power bests still count).' })); }
+      typeSec.append(el('div', { className: 'note', textContent: 'Track snaps your GPS onto the 400 m track and measures the distance round lane 1. For a treadmill run or an indoor ride, enter the distance the treadmill, bike or app showed: the leg’s pace or speed and laps are worked out to match (an indoor ride with no distance at all gets it spread across the ride, by power when there is power). Treadmill and indoor rides don’t count towards distance bests (power bests still count).' })); }
     // gear
     const gearSec = el('section', {}, el('h2', { textContent: 'Gear' }));
     const gearInputs = [];
@@ -255,15 +258,18 @@ export function openEditor(data, onSaved) {
       // type changes: uploaded files are re-processed (track snapping, bests); manual entries just store it
       const changed = typeInputs.filter(t => t.sel.value !== (t.sec.summary?.env || ENVS[t.sec.sport][0][0]));
       // treadmill distances that differ from what's stored (10 m tolerance)
-      const fixes = typeInputs.filter(t => t.sel.value === 'treadmill' && +t.dist.value > 0 && Math.abs(U.fromD(t.dist.value) - (+t.sec.distance_m || 0)) > 10);
+      const fixes = typeInputs.filter(t => DIST_ENVS.has(t.sel.value) && +t.dist.value > 0 && Math.abs(U.fromD(t.dist.value) - (+t.sec.distance_m || 0)) > 10);
       if (changed.length || fixes.length) {
         if (act.file_path) {
-          msg.textContent = fixes.length ? 'Correcting the treadmill distance…' : 'Re-processing with the new type…';
+          msg.textContent = fixes.length ? 'Setting the distance…' : 'Re-processing with the new type…';
           const env = sections.map(s => { const t = typeInputs.find(x => x.sec === s); return t ? t.sel.value : (s.summary?.env || null); });
           const distFix = { ...(act.summary?.distFix || {}) };
           // stored as a factor of the watch's distance, so it still holds if the run is trimmed later
-          fixes.forEach(t => { distFix[t.sec.idx] = +(U.fromD(t.dist.value) / (+t.sec.summary?.watchDistance || +t.sec.distance_m)).toFixed(5); });
-          try { await reprocess({ act: { ...act, ...upd }, sections }, { env, distFix }); }
+          // a leg the watch measured no distance for (indoor ride, no speed sensor) gets the distance itself, in metres
+          const distSet = { ...(act.summary?.distSet || {}) };
+          fixes.forEach(t => { const watchD = t.sec.summary?.watchDistance ?? +t.sec.distance_m;
+            if (watchD > 0) distFix[t.sec.idx] = +(U.fromD(t.dist.value) / watchD).toFixed(5); else distSet[t.sec.idx] = Math.round(U.fromD(t.dist.value)); });
+          try { await reprocess({ act: { ...act, ...upd }, sections }, { env, distFix, distSet }); }
           catch (e) { msg.textContent = 'Saved, but the type could not be applied: ' + (e.message || e); save.disabled = false; return; }
         } else {
           for (const t of new Set([...changed, ...fixes])) { const d = fixes.includes(t) ? Math.round(U.fromD(t.dist.value)) : null;

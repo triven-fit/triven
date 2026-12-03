@@ -1,11 +1,11 @@
 // Log an activity without a file: treadmill, indoor bike, a gym session, or a multisport brick done on machines.
-import { sb, state, toast, refreshActs, pickGear, raceFlag } from './main.js?v=1796278403';
-import { ENVS, INDOOR, envLabel, multisportProfile } from './process.js?v=1796278403';
-import * as U from './units.js?v=1796278403';
+import { sb, state, toast, refreshActs, pickGear, raceFlag } from './main.js?v=1796283700';
+import { ENVS, INDOOR, envLabel, multisportProfile } from './process.js?v=1796283700';
+import * as U from './units.js?v=1796283700';
 const dayOfAct = (start, off) => new Date(start.getTime() + (off || 0) * 60000).toISOString().slice(0, 10);   // local date, for gear in use that day
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => k != null && e.append(k)); return e; };
-const SPN = { run: 'Run', bike: 'Bike', swim: 'Swim', transition: 'Transition' };
+const SPN = { run: 'Run', bike: 'Bike', swim: 'Swim', row: 'Indoor row', transition: 'Transition' };
 const DEF_ENV = { run: 'treadmill', bike: 'indoor', swim: 'pool' };
 // "45", "45:30", "1:05:30" -> seconds
 const parseDur = v => { const p = String(v || '').trim().split(':').map(Number); if (!p.length || p.some(x => !Number.isFinite(x))) return 0; return p.reduce((a, x) => a * 60 + x, 0) * (p.length === 1 ? 60 : 1); };
@@ -27,7 +27,7 @@ export function mountManual(host) {
   const race = el('input', { type: 'checkbox' });
 
   const legRow = (sport, env) => {
-    const sp = el('select'); ['swim', 'bike', 'run', 'transition'].forEach(v => sp.append(el('option', { value: v, textContent: SPN[v], selected: v === sport })));
+    const sp = el('select'); ['swim', 'bike', 'run', 'row', 'transition'].forEach(v => sp.append(el('option', { value: v, textContent: SPN[v], selected: v === sport })));
     const ty = el('select');
     const dur = el('input', { type: 'text', inputMode: 'numeric', placeholder: 'h:mm:ss', style: 'width:100px' });
     const dist = el('input', { type: 'number', min: 0, step: 'any', style: 'width:100px' });
@@ -39,7 +39,7 @@ export function mountManual(host) {
     const refresh = () => {
       const s = sp.value; ty.replaceChildren(); ty.hidden = !ENVS[s];
       (ENVS[s] || []).forEach(([v, t]) => ty.append(el('option', { value: v, textContent: t, selected: v === (env || DEF_ENV[s]) })));
-      env = null; unit.textContent = s === 'swim' ? 'm' : U.dU(); dist.placeholder = s === 'swim' ? 'metres' : U.imperial() ? 'miles' : 'km';
+      env = null; const metres = s === 'swim' || s === 'row'; unit.textContent = metres ? 'm' : U.dU(); dist.placeholder = metres ? 'metres' : U.imperial() ? 'miles' : 'km';
       dist.hidden = unit.hidden = s === 'transition'; hr.hidden = s === 'transition'; asc.hidden = s !== 'run' && s !== 'bike';
     };
     sp.onchange = refresh; refresh();
@@ -56,7 +56,7 @@ export function mountManual(host) {
     legs.forEach(l => { l.sp.disabled = k !== 'multi'; l.rm.hidden = k !== 'multi'; });
     addLeg.hidden = k !== 'multi';
   };
-  [['run', 'Run'], ['bike', 'Ride'], ['swim', 'Swim'], ['multi', 'Multisport']].forEach(([k, t]) => { const b = el('button', { className: 'chip', type: 'button', textContent: t }); b.dataset.k = k; b.onclick = () => setKind(k); kinds.append(b); });
+  [['run', 'Run'], ['bike', 'Ride'], ['swim', 'Swim'], ['row', 'Indoor row'], ['multi', 'Multisport']].forEach(([k, t]) => { const b = el('button', { className: 'chip', type: 'button', textContent: t }); b.dataset.k = k; b.onclick = () => setKind(k); kinds.append(b); });
   const addLeg = el('button', { className: 'btn sm', type: 'button', textContent: '+ Add leg', onclick: () => { const l = legRow('run', 'treadmill'); legs.push(l); legsBox.append(l.row); } });
   const save = el('button', { className: 'btn primary', type: 'button', textContent: 'Save activity' });
   card.append(kinds, el('div', { className: 'frow', style: 'margin-top:10px' }, el('label', { className: 'f' }, 'Date', date), el('label', { className: 'f' }, 'Start time', time)),
@@ -69,6 +69,8 @@ export function mountManual(host) {
     msg.textContent = '';
     const L = legs.map(l => {
       const sport = l.sp.value, d = parseFloat(l.dist.value) || 0;
+      // an indoor row is an 'other' leg labelled Indoor row, distance in metres like the rower shows
+      if (sport === 'row') return { sport: 'other', env: 'indoor_row', elapsed: parseDur(l.dur.value), dist: d, hr: +l.hr.value || null, asc: null };
       return { sport, env: ENVS[sport] ? l.ty.value : null, elapsed: parseDur(l.dur.value), dist: sport === 'swim' ? d : U.fromD(d), hr: +l.hr.value || null, asc: +l.asc.value ? Math.round(U.imperial() ? +l.asc.value * U.FT : +l.asc.value) : null };
     });
     if (L.some(l => l.elapsed <= 0)) { msg.textContent = 'Give every leg a time, e.g. 45:00 or 1:05:30.'; return; }

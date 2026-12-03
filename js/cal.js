@@ -1,9 +1,9 @@
 // Training log: fitness / fatigue / form chart and the month calendar with training load per day and week.
-import { state } from './main.js?v=1796278403';
-import * as U from './units.js?v=1796278403';
-import { DEFAULTS } from './settings.js?v=1796278403';
-import { mountPerf } from './perfui.js?v=1796278403';
-import { loadOf, pmc, formBand } from './load.js?v=1796278403';
+import { state } from './main.js?v=1796283700';
+import * as U from './units.js?v=1796283700';
+import { DEFAULTS } from './settings.js?v=1796283700';
+import { mountPerf } from './perfui.js?v=1796283700';
+import { loadOf, pmc, formBand } from './load.js?v=1796283700';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => k != null && e.append(k)); return e; };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();

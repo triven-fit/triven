@@ -1,5 +1,5 @@
-import { snapToTrack, pathLength } from './track.js?v=1796278403';
-import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796278403';
+import { snapToTrack, pathLength } from './track.js?v=1796283700';
+import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796283700';
 // Triven: turn a decoded FIT file into activity rows, streams and best efforts.
 // Pure functions only (no network), so the same code runs in the browser and in tests.
 
@@ -21,7 +21,7 @@ export const STREAM_FIELDS = ['t', 'lat', 'lon', 'dist', 'speed', 'alt', 'hr', '
 function sportOf(s) { return SPORT[s] || 'other'; }
 
 // ---------- indoor / track / terrain per section ----------
-export const INDOOR = new Set(['treadmill', 'indoor', 'virtual']);
+export const INDOOR = new Set(['treadmill', 'indoor', 'virtual', 'indoor_row']);
 export const ENVS = {
   run: [['road', 'Outdoor'], ['trail', 'Trail'], ['track', 'Track'], ['treadmill', 'Treadmill']],
   bike: [['road', 'Outdoor'], ['gravel', 'Gravel'], ['mtb', 'Mountain bike'], ['indoor', 'Indoor trainer'], ['virtual', 'Virtual (Zwift etc.)']],
@@ -31,7 +31,7 @@ export function envLabel(sport, env) {
   const L = { run: { road: 'Run', trail: 'Trail run', track: 'Track run', treadmill: 'Treadmill run' },
     bike: { road: 'Ride', gravel: 'Gravel ride', mtb: 'Mountain bike ride', indoor: 'Indoor ride', virtual: 'Virtual ride' },
     swim: { pool: 'Pool swim', open_water: 'Open water swim' } };
-  return L[sport]?.[env] || (env === 'kayak' ? 'Kayak' : null) || { run: 'Run', bike: 'Ride', swim: 'Swim', transition: 'Transition' }[sport] || 'Workout';
+  return L[sport]?.[env] || ({ kayak: 'Kayak', indoor_row: 'Indoor row', cardio: 'Cardio' }[env] || null) || { run: 'Run', bike: 'Ride', swim: 'Swim', transition: 'Transition' }[sport] || 'Workout';
 }
 function envFromFit(sport, sub, gps, elapsed) {
   const s = String(sub || '').toLowerCase();
@@ -41,6 +41,15 @@ function envFromFit(sport, sub, gps, elapsed) {
   return null;
 }
 
+// 'other' legs we can still name from the watch's sport: kayak, indoor row, cardio
+function otherEnv(s, gps) {
+  if (s.sport !== 'other') return null;
+  const t = String(s.summary.fitSport || '') + ' ' + String(s.summary.subSport || '');
+  if (/kayak|paddl|canoe/i.test(t)) return 'kayak';
+  if (/indoor_?rowing/i.test(t)) return 'indoor_row';   // Garmin's Indoor rowing activity
+  if (/row|cardio/i.test(t)) return 'cardio';           // any other rowing, and Garmin's Cardio
+  return null;
+}
 export function multisportProfile(seq) {
   const legs = seq.filter(x => x !== 'transition'), s = legs.join('-');
   if (s === 'swim-bike-run') return 'triathlon';
@@ -147,7 +156,7 @@ export function processFit(messages, opts = {}) {
     const a = s.start_offset_s, b = a + s.elapsed_s, inSec = recs.filter(x => x.t >= a && x.t <= b);
     const gps = inSec.filter(x => x.lat != null).length > Math.max(10, inSec.length * 0.2);
     s.summary.env = (opts.env && opts.env[i]) || envFromFit(s.sport, s.summary.subSport, gps, s.elapsed_s)
-      || (s.sport === 'other' && /kayak|paddl|canoe/i.test(String(s.summary.fitSport || '') + ' ' + String(s.summary.subSport || '')) ? 'kayak' : null);   // kayaking: an 'other' leg labelled Kayak
+      || otherEnv(s, gps);   // kayaking and rowing: 'other' legs with their own label
     s.summary.gps = gps;
     if (s.sport === 'run' && s.summary.env === 'track' && gps) {
       const snap = snapToTrack(inSec.map(x => x.lat), inSec.map(x => x.lon));
@@ -182,6 +191,25 @@ export function processFit(messages, opts = {}) {
     if (s.summary.avgStride != null) s.summary.avgStride = r(s.summary.avgStride * f, 0);
     s.summary.distFix = r(f, 4);
     laps.forEach(l => { if (l.sport === s.sport && l.start_offset_s >= a - 0.5 && l.start_offset_s < b - 0.5) { if (l.distance_m != null) l.distance_m = r(l.distance_m * f, 1); if (l.avg_speed != null) l.avg_speed = r(l.avg_speed * f, 3); } });
+  });
+  // a distance for a leg the watch recorded none for (indoor ride with no speed sensor): opts.distSet[idx] = metres.
+  // Spread over the leg by power when there is power (speed goes roughly with its cube root), otherwise evenly over time.
+  if (opts.distSet) sections.forEach((s, i) => {
+    const want = +opts.distSet[i]; if (!(want > 0) || s.distance_m > 0) return;
+    const a = s.start_offset_s, b = a + s.elapsed_s;
+    const inSec = recs.filter(x => x.t >= a && x.t <= b); if (inSec.length < 2) return;
+    const rate = x => x.power > 0 ? Math.cbrt(x.power) : (x.power === 0 ? 0 : 1);
+    let W = 0; const w = inSec.map((x, k) => { const dt = k ? Math.min(5, x.t - inSec[k - 1].t) : 0; const v = dt * rate(x); W += v; return v; });
+    if (!(W > 0)) return;
+    const base = recs.filter(x => x.t < a && x.dist != null).at(-1)?.dist ?? 0;
+    let cum = 0, vmax = 0;
+    inSec.forEach((x, k) => { cum += w[k]; x.dist = r(base + want * cum / W, 1); x.speed = r(want / W * rate(x), 3); vmax = Math.max(vmax, x.speed); });
+    recs.forEach(x => { if (x.t > b && x.dist != null) x.dist = r(x.dist + want, 1); });
+    s.summary.watchDistance = 0; s.distance_m = r(want, 1); s.summary.distSet = r(want, 1);
+    s.avg_speed = r(want / Math.max(1, s.timer_s || s.elapsed_s), 3); s.summary.maxSpeed = r(vmax, 3);
+    const dAt = t => inSec.filter(x => x.t <= t).at(-1)?.dist ?? base;
+    laps.forEach(l => { if (l.sport === s.sport && l.start_offset_s >= a - 0.5 && l.start_offset_s < b - 0.5) {
+      l.distance_m = r(dAt(l.start_offset_s + l.elapsed_s) - dAt(l.start_offset_s), 1); l.avg_speed = r(l.distance_m / Math.max(1, l.timer_s || l.elapsed_s), 3); } });
   });
   const streams = { fields: STREAM_FIELDS, v: 1 };
   for (const f of STREAM_FIELDS) streams[f] = recs.map(x => x[f]);

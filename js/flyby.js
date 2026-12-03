@@ -1,10 +1,10 @@
 // Flyby video for the Instagram dialog: the route traces itself over the map at a chosen speed (5x to 100x real time),
 // with live time, distance, pace or speed and heart rate, then settles on the finished post image.
 // Drawn on a canvas and encoded on the device with WebCodecs (H.264), packed into an MP4; nothing is uploaded.
-import { drawRouteMap, projector } from './mapcanvas.js?v=1796278403';
-import { rows } from './process.js?v=1796278403';
-import { mainDevice } from './garmin.js?v=1796278403';
-import * as U from './units.js?v=1796278403';
+import { drawRouteMap, projector } from './mapcanvas.js?v=1796283700';
+import { rows } from './process.js?v=1796283700';
+import { mainDevice } from './garmin.js?v=1796283700';
+import * as U from './units.js?v=1796283700';
 
 const FPS = 30, INTRO = 0.6, OUTRO = 3, FADE = 0.5, MAX_LEN = 180;
 const SIZES = { post: [1080, 1350], story: [1080, 1920] };

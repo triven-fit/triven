@@ -1,45 +1,45 @@
-import './busy.js?v=1796278403';
-import './pull.js?v=1796278403';   // pull down from the top to sync   // first: makes slow buttons grey out while they work
-import { isGarmin } from './garmin.js?v=1796278403';
+import './busy.js?v=1796283700';
+import './pull.js?v=1796283700';   // pull down from the top to sync   // first: makes slow buttons grey out while they work
+import { isGarmin } from './garmin.js?v=1796283700';
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.1/+esm';
-import { decodeFit } from './fit.js?v=1796278403';
+import { decodeFit } from './fit.js?v=1796283700';
 import JSZip from 'https://cdn.jsdelivr.net/npm/jszip@3.10.2/+esm';
 export { JSZip };
-import { processFit, shareStreams, rows, makeTrack, detectDriving, trimMessages, envLabel } from './process.js?v=1796278403';
-import { mountActivity } from './activity.js?v=1796278403';
-import { mountLog } from './log.js?v=1796278403';
-import { mountGear } from './gear.js?v=1796278403';
-import { mountClub } from './club.js?v=1796278403';
-import { mountClubPage, mountJoin } from './clubs.js?v=1796278403';
-import { mountRelay } from './relay.js?v=1796278403';
-import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796278403';
-import { SWIM_DISTANCES, bestOverDistance } from './process.js?v=1796278403';
-import { setUnits, dist as uDist } from './units.js?v=1796278403';
-import { prettyOf, curRoute, rememberLink } from './urls.js?v=1796278403';
-import { openLink } from './profile.js?v=1796278403';
-import { mountBests, applyIgnores, backLabel } from './bests.js?v=1796278403';
-import { mountRaces } from './races.js?v=1796278403';
-import { weatherBackfill } from './weather.js?v=1796278403';
-import { initNotifications } from './notify.js?v=1796278403';
-import { initAccountData } from './account.js?v=1796278403';
-import { openFeedback } from './feedback.js?v=1796278403';
-import { mountAdmin, countVisit } from './admin.js?v=1796278403';
-import './racehist.js?v=1796278403';   // race history card on race pages
-import { mountActivities } from './actlist.js?v=1796278403';
-import { installHint } from './install.js?v=1796278403';
-import { openWelcome } from './settings.js?v=1796278403';
-import './swimview.js?v=1796278403';
-import './trophies.js?v=1796278403';
-import { mountFeed } from './feed.js?v=1796278403';
-import { enrichOut, saveProcessed, importDecoded, mergeMessages, pickGearFrom, gearRoles } from './pipeline.js?v=1796278403';
-import { perfData } from './perf.js?v=1796278403';
-import { loadData } from './load.js?v=1796278403';
-import { checkOnOpen, paintConnections } from './sync.js?v=1796278403';
-import { mountManual } from './manual.js?v=1796278403';
-import { mountCal } from './cal.js?v=1796278403';
-import { settingsAt } from './athlete.js?v=1796278403';
-import { initSettings, DEFAULTS, ageOn } from './settings.js?v=1796278403';
-import { offerCombine } from './edit.js?v=1796278403';
+import { processFit, shareStreams, rows, makeTrack, detectDriving, trimMessages, envLabel } from './process.js?v=1796283700';
+import { mountActivity } from './activity.js?v=1796283700';
+import { mountLog } from './log.js?v=1796283700';
+import { mountGear } from './gear.js?v=1796283700';
+import { mountClub } from './club.js?v=1796283700';
+import { mountClubPage, mountJoin } from './clubs.js?v=1796283700';
+import { mountRelay } from './relay.js?v=1796283700';
+import { lengthsIn, poolStats, poolBests } from './swim.js?v=1796283700';
+import { SWIM_DISTANCES, bestOverDistance } from './process.js?v=1796283700';
+import { setUnits, dist as uDist } from './units.js?v=1796283700';
+import { prettyOf, curRoute, rememberLink } from './urls.js?v=1796283700';
+import { openLink } from './profile.js?v=1796283700';
+import { mountBests, applyIgnores, backLabel } from './bests.js?v=1796283700';
+import { mountRaces } from './races.js?v=1796283700';
+import { weatherBackfill } from './weather.js?v=1796283700';
+import { initNotifications } from './notify.js?v=1796283700';
+import { initAccountData } from './account.js?v=1796283700';
+import { openFeedback } from './feedback.js?v=1796283700';
+import { mountAdmin, countVisit } from './admin.js?v=1796283700';
+import './racehist.js?v=1796283700';   // race history card on race pages
+import { mountActivities } from './actlist.js?v=1796283700';
+import { installHint } from './install.js?v=1796283700';
+import { openWelcome } from './settings.js?v=1796283700';
+import './swimview.js?v=1796283700';
+import './trophies.js?v=1796283700';
+import { mountFeed } from './feed.js?v=1796283700';
+import { enrichOut, saveProcessed, importDecoded, mergeMessages, pickGearFrom, gearRoles } from './pipeline.js?v=1796283700';
+import { perfData } from './perf.js?v=1796283700';
+import { loadData } from './load.js?v=1796283700';
+import { checkOnOpen, paintConnections } from './sync.js?v=1796283700';
+import { mountManual } from './manual.js?v=1796283700';
+import { mountCal } from './cal.js?v=1796283700';
+import { settingsAt } from './athlete.js?v=1796283700';
+import { initSettings, DEFAULTS, ageOn } from './settings.js?v=1796283700';
+import { offerCombine } from './edit.js?v=1796283700';
 
 // Public project settings. The publishable key is safe in the browser: row level security decides what each user can read or write.
 const SUPABASE_URL = 'https://ksubeokekwflqnmzsune.supabase.co';
@@ -356,7 +356,7 @@ const SPORT_FIT = { run: 'running', bike: 'cycling', swim: 'swimming', transitio
 // Re-run the original file through processing: used by trim, restore and changing a leg's type (treadmill, track...).
 // trim: [from, to] seconds from the file's start, 'none' to restore the full file, or undefined to keep the current trim.
 // env: per-section types chosen by the user (kept for later re-processing).
-export async function reprocess({ act, sections }, { trim, env, distFix } = {}) {
+export async function reprocess({ act, sections }, { trim, env, distFix, distSet } = {}) {
   // linked activities are rebuilt from each part's original file
   const fetchMsgs = async path => { const dl = await sb.storage.from('activity-files').download(path); if (dl.error) throw dl.error; return decodeFit(new Uint8Array(await dl.data.arrayBuffer())).messages; };
   const messages = act.summary?.linked
@@ -365,13 +365,17 @@ export async function reprocess({ act, sections }, { trim, env, distFix } = {}) 
   const cur = act.summary?.trim, win = trim === 'none' ? null : trim || (cur ? [cur.from, cur.to] : null);
   const envs = env || act.summary?.env || null;
   // treadmill corrections only apply to legs that are still treadmill
-  const fix = Object.fromEntries(Object.entries(distFix || act.summary?.distFix || {}).filter(([i, v]) => v > 0 && (!envs || envs[i] === 'treadmill')));
-  const out = processFit(win ? trimMessages(messages, win[0], win[1]) : messages, { source: act.source, env: envs, distFix: fix, sourceId: act.summary?.linked ? act.source_id : undefined });
+  // (and indoor rides: a distance from the trainer or app, as a factor when the watch had one, in metres when it had none)
+  const DFIX = new Set(['treadmill', 'indoor', 'virtual']);
+  const fix = Object.fromEntries(Object.entries(distFix || act.summary?.distFix || {}).filter(([i, v]) => v > 0 && (!envs || DFIX.has(envs[i]))));
+  const set = Object.fromEntries(Object.entries(distSet || act.summary?.distSet || {}).filter(([i, v]) => v > 0 && (!envs || DFIX.has(envs[i]))));
+  const out = processFit(win ? trimMessages(messages, win[0], win[1]) : messages, { source: act.source, env: envs, distFix: fix, distSet: set, sourceId: act.summary?.linked ? act.source_id : undefined });
   enrich(out);
   const n = out.activity;
   if (win) n.summary.trim = { from: win[0], to: win[1], origElapsed: cur?.origElapsed || +act.elapsed_s }; else delete n.summary.trim;
   if (envs) n.summary.env = envs;
   if (Object.keys(fix).length) n.summary.distFix = fix; else delete n.summary.distFix;
+  if (Object.keys(set).length) n.summary.distSet = set; else delete n.summary.distSet;
   const upd = { start_time: n.start_time, distance_m: n.distance_m, elapsed_s: n.elapsed_s, moving_s: n.moving_s, ascent_m: n.ascent_m, descent_m: n.descent_m,
     calories: n.calories, avg_hr: n.avg_hr, max_hr: n.max_hr, indoor: n.indoor, summary: act.summary?.linked ? { ...n.summary, linked: act.summary.linked } : n.summary,
     ...(act.summary?.linked ? { name: act.name, multisport_profile: n.multisport_profile, sport: n.sport } : {}) };

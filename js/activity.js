@@ -1,7 +1,7 @@
 // Activity view: charts, map, zones, FTP, running balance, laps. Mounted with one activity at a time.
-import { deviceLabel } from './garmin.js?v=1796278403';
-import { srcText } from './athlete.js?v=1796278403';
-import * as U from './units.js?v=1796278403';
+import { deviceLabel } from './garmin.js?v=1796283700';
+import { srcText } from './athlete.js?v=1796283700';
+import * as U from './units.js?v=1796283700';
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let bound=false;
 export function mountActivity(raw,cfgIn,saveCfg){
@@ -16,7 +16,7 @@ let CFG=Object.assign({},DEFAULTS,cfgIn||{});
 const MASS=()=>raw.meta.weight||CFG.mass;
 
 // ---------- records ----------
-const ENVN={treadmill:'Treadmill',track:'Track',trail:'Trail',indoor:'Indoor',virtual:'Virtual'};const NAMES=[]; let rc=0,tc=0; let sc=0; const nRun=S.filter(s=>s.sport==='running').length; S.forEach(s=>{ const pre=ENVN[s.env]?ENVN[s.env]+' ':''; if(s.sport==='running') NAMES.push(pre+(pre?'run':'Run')+(nRun>1?' '+(++rc):'')); else if(s.sport==='cycling') NAMES.push(pre+(pre?'bike':'Bike')); else if(s.sport==='swimming') NAMES.push(++sc>1?'Swim '+sc:'Swim'); else if(s.sport==='transition') NAMES.push('T'+(++tc)); else NAMES.push(s.env==='kayak'?'Kayak':'Workout') });
+const ENVN={treadmill:'Treadmill',track:'Track',trail:'Trail',indoor:'Indoor',virtual:'Virtual'};const NAMES=[]; let rc=0,tc=0; let sc=0; const nRun=S.filter(s=>s.sport==='running').length; S.forEach(s=>{ const pre=ENVN[s.env]?ENVN[s.env]+' ':''; if(s.sport==='running') NAMES.push(pre+(pre?'run':'Run')+(nRun>1?' '+(++rc):'')); else if(s.sport==='cycling') NAMES.push(pre+(pre?'bike':'Bike')); else if(s.sport==='swimming') NAMES.push(++sc>1?'Swim '+sc:'Swim'); else if(s.sport==='transition') NAMES.push('T'+(++tc)); else NAMES.push({kayak:'Kayak',indoor_row:'Indoor row',cardio:'Cardio'}[s.env]||'Workout') });
 const segOf=t=>{for(let i=S.length-1;i>=0;i--) if(t>=S[i].start-0.5) return i; return 0};
 const R=raw.records.map(a=>{const o={};F.forEach((k,i)=>o[k]=a[i]);o.seg=segOf(o.t);o.sport=S[o.seg].sport;return o});
 R.forEach(r=>{const run=r.sport==='running';
