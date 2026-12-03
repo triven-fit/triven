@@ -1,16 +1,16 @@
 // Edit an activity: name, description, visibility, shared fields, gear (per section for multisport), delete. Plus comments.
-import { sb, state, toast, refreshActs, renderActHeader, fetchActivity, VIS, reprocess, raceFlag, pickGear, refreshGear } from './main.js?v=1796283700';
-import { linkActivities, importDecoded } from './pipeline.js?v=1796283700';
-import { decodeFit } from './fit.js?v=1796283700';
-import { shareStreams, ENVS, INDOOR } from './process.js?v=1796283700';
-import { openTrim } from './trim.js?v=1796283700';
-import { openIg } from './ig.js?v=1796283700';
-import * as U from './units.js?v=1796283700';
-import { shareButton, linkUrl } from './profile.js?v=1796283700';
+import { sb, state, toast, refreshActs, renderActHeader, fetchActivity, VIS, reprocess, raceFlag, pickGear, refreshGear } from './main.js?v=1796312659';
+import { linkActivities, importDecoded } from './pipeline.js?v=1796312659';
+import { decodeFit } from './fit.js?v=1796312659';
+import { shareStreams, ENVS, INDOOR } from './process.js?v=1796312659';
+import { openTrim } from './trim.js?v=1796312659';
+import { openIg } from './ig.js?v=1796312659';
+import * as U from './units.js?v=1796312659';
+import { shareButton, linkUrl } from './profile.js?v=1796312659';
 const dayOf = a => new Date(Date.parse(a.start_time) + (a.utc_offset_min || 0) * 60000).toISOString().slice(0, 10);   // activity's local date
 
 const $ = id => document.getElementById(id);
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => { if (k != null && k !== false) e.append(k); }); return e; };
 const SHARE = [['map', 'Map and route'], ['pace', 'Pace and speed'], ['hr', 'Heart rate'], ['power', 'Power'], ['cadence', 'Cadence'], ['dynamics', 'Running dynamics (ground contact, balance, oscillation)'], ['description', 'Description']];
 const SPORTNAME = { run: 'Run', bike: 'Bike', swim: 'Swim' };
 const DIST_ENVS = new Set(['treadmill', 'indoor', 'virtual']);   // legs whose distance you can type in

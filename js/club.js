@@ -1,8 +1,8 @@
 // People tab: find and follow athletes, follow requests, followers/following, and clubs (clubs.js).
-import { sb, state, toast, avatarEl } from './main.js?v=1796283700';
-import { clubsCard } from './clubs.js?v=1796283700';
+import { sb, state, toast, avatarEl } from './main.js?v=1796312659';
+import { clubsCard } from './clubs.js?v=1796312659';
 
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => { if (k != null && k !== false) e.append(k); }); return e; };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDur = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 const SPC = { run: 'var(--run)', bike: 'var(--bike)', swim: 'var(--swim)', transition: 'var(--trans)' };

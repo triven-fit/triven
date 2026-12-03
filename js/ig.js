@@ -1,13 +1,13 @@
 // One-tap Instagram image: route over a map (or your photo, or transparent sticker), activity type, title and stats.
-import { drawRouteMap } from './mapcanvas.js?v=1796283700';
-import { envLabel } from './process.js?v=1796283700';
-import { mainDevice } from './garmin.js?v=1796283700';
-import * as U from './units.js?v=1796283700';
-import { openModal } from './edit.js?v=1796283700';
-import { toast } from './main.js?v=1796283700';
-import { flybyPoints, flybySupported, flybyLength, renderFlyby, FLYBY_MAX, makePainter, overlayVideo, clipLength } from './flyby.js?v=1796283700';
+import { drawRouteMap } from './mapcanvas.js?v=1796312659';
+import { envLabel } from './process.js?v=1796312659';
+import { mainDevice } from './garmin.js?v=1796312659';
+import * as U from './units.js?v=1796312659';
+import { openModal } from './edit.js?v=1796312659';
+import { toast } from './main.js?v=1796312659';
+import { flybyPoints, flybySupported, flybyLength, renderFlyby, FLYBY_MAX, makePainter, overlayVideo, clipLength } from './flyby.js?v=1796312659';
 
-const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => e.append(k)); return e; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => { if (k != null && k !== false) e.append(k); }); return e; };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const SPORTCOL = { run: '#22a05a', bike: '#3987e5', swim: '#9085e9', transition: '#8d959a' };
