@@ -1,5 +1,5 @@
 // Training log: period totals, fitness, volume chart, calendar, bests, gear.
-import * as U from './units.js?v=1797071228';
+import * as U from './units.js?v=1797099899';
 const $=id=>document.getElementById(id), css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let bound=false;
 export function mountLog(D){
@@ -59,7 +59,6 @@ function renderTotals(){
     const s2=document.createElement('div');s2.className='s';s2.textContent=sub;c.append(h,d,s2);el.append(c)};
   card('All sports',null,T.all,`${T.all.n} ${T.all.n===1?'activity':'activities'}${T.all.multi?` (${T.all.multi} multisport)`:''} · ${fmtHM(T.all.time)} · ${U.elev(T.all.elev)}`);
   Object.entries(SP).forEach(([k,v])=>{const t=T[k];if(k==='other'&&!t.n)return;card(v.name,v.v,t,t.n?`${t.n} · ${fmtHM(t.time)} · ${U.elev(t.elev)}${k==='run'&&t.dist?` · ${pace(t.time,t.dist)}`:''}${k==='bike'&&t.dist?` · ${U.speed(t.time,t.dist)}`:''}`:'No activities')});
-  $('totNote').textContent=(P.type==='month'||P.type==='custom'?'Each weekly bar is the whole week, even where it runs into the month before or after; the totals above count only this period. ':'')+(T.all.multi?'Multisport races count once as an activity, and each section is added to its own sport: the run legs go into Run and the ride into Bike. Transition time counts towards All sports only.':'Multisport races count once as an activity, and each section is added to its own sport.');
   renderVolume(s,e);
 }
 
