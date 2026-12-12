@@ -14,8 +14,8 @@
 //    times with Daniels' formula. As training moves your best efforts, the predictions move.
 //  - Training status: from the trend in fitness (42-day load), how this week compares with what you're used to
 //    (acute:chronic workload ratio, 0.8 to 1.3 is the productive band), form, and whether performance is rising.
-import { vdot } from './vo2.js?v=1796312659';
-import { pmc } from './load.js?v=1796312659';
+import { vdot } from './vo2.js?v=1797071228';
+import { pmc } from './load.js?v=1797071228';
 
 const DAY = 864e5;
 const RUN_M = { '1 mile': 1609.34, '5 km': 5000, '10 km': 10000, '15 km': 15000, '10 mile': 16093.4, 'Half marathon': 21097.5, '30 km': 30000, 'Marathon': 42195 };
@@ -102,7 +102,9 @@ export function predictTime(V, d) { let lo = d / 8, hi = d / 1.2; for (let i = 0
 // weekly series of predictions: [{ t, vdot, times: {5K: s, ...}, from }]
 export function predictionHistory(bests, from, until) {
   const out = [];
-  for (let t = from; t <= until; t += 7 * DAY) { const v = bestVdot(bests, t, 84); out.push({ t, vdot: v?.value ?? null, from: v, times: v ? Object.fromEntries(RACES.map(([n, d]) => [n, predictTime(v.value, d)])) : null }); }
+  // weekly points counted back from `until`, so the last one is exactly `until` (now): a run you did this morning counts straight away
+  const ts = []; for (let t = until; t >= from; t -= 7 * DAY) ts.unshift(t);
+  for (const t of ts) { const v = bestVdot(bests, t, 84); out.push({ t, vdot: v?.value ?? null, from: v, times: v ? Object.fromEntries(RACES.map(([n, d]) => [n, predictTime(v.value, d)])) : null }); }
   return out;
 }
 

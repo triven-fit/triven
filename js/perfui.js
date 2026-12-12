@@ -1,14 +1,15 @@
 // Training log: training status, suggested thresholds (FTP, threshold heart rate), threshold pace and race predictions.
-import { sb, state, toast } from './main.js?v=1796312659';
-import { thresholds, suggestions, predictionHistory, trainingStatus, RACES } from './perf.js?v=1796312659';
-import { applyChange, dayKey, todayKey } from './athlete.js?v=1796312659';
-import { DEFAULTS } from './defaults.js?v=1796312659';
-import * as U from './units.js?v=1796312659';
+import { sb, state, toast } from './main.js?v=1797071228';
+import { thresholds, suggestions, predictionHistory, trainingStatus, RACES } from './perf.js?v=1797071228';
+import { applyChange, dayKey, todayKey } from './athlete.js?v=1797071228';
+import { DEFAULTS } from './defaults.js?v=1797071228';
+import * as U from './units.js?v=1797071228';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => k != null && e.append(k)); return e; };
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const DAY = 864e5, MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const now = new Date(), TODAY = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+// today's date, worked out each time (the app can stay open for days)
+const today = () => { const n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); };
 const fmtT = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`; };
 const pace = mps => `${U.mmss(U.paceMs(mps))} ${U.pU()}`;
 const fmtD = t => { const d = new Date(t); return `${d.getUTCDate()} ${MON[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
@@ -47,7 +48,7 @@ function suggestionBar(s, cfg) {
 }
 
 function statusCard(acts, cfg) {
-  const s = trainingStatus(acts, cfg, TODAY);
+  const s = trainingStatus(acts, cfg, today());
   const c = el('div', { className: 'card' }, el('h2', { textContent: 'Training status' }));
   c.append(el('div', { className: `tstatus ts-${s.key}` }, el('b', { textContent: s.label })), el('p', { className: 'sec', style: 'margin:4px 0 12px', textContent: s.note }));
   if (s.range) {
@@ -87,7 +88,8 @@ function predictorCard() {
   const spans = el('div', { className: 'segrow', style: 'margin:0' });
   [[182, '6 months'], [365, '1 year'], [730, '2 years']].forEach(([d, t]) => { const b = el('button', { className: 'chip', type: 'button', textContent: t }); b.setAttribute('aria-pressed', d === span); b.onclick = () => { span = d; c.replaceWith(predictorCard()); }; spans.append(b); });
   head.append(spans); c.append(head);
-  const H = predictionHistory(state.bests, TODAY - span * DAY, TODAY);
+  // up to this moment (not midnight, and not when the page was first opened): today's efforts count
+  const NOW = Date.now(), H = predictionHistory(state.bests, NOW - span * DAY, NOW);
   const cur = H.at(-1);
   if (!cur?.times) { c.append(el('div', { className: 'note', textContent: 'Predictions need a hard run of a mile or more in the last 12 weeks (a race, parkrun or time trial is ideal).' })); return c; }
   const tbl = el('div', { className: 'preds' });
