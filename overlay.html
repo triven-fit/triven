@@ -2,10 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Overlay studio · Triven</title>
-<meta name="description" content="Turn a GPX, TCX or FIT file into a stats overlay video: pace, heart rate, map and elevation over your own footage. Free, runs in your browser.">
+<title>Free GPX overlay video maker · Triven</title>
+<meta name="description" content="Free GPX overlay maker: turn a GPX, TCX or FIT file from Garmin, Coros or Apple Watch into a stats overlay video with pace, heart rate, map and elevation.">
 <link rel="canonical" href="https://triven.fit/overlay">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Triven"><meta property="og:title" content="Overlay studio · Triven"><meta property="og:description" content="Turn a GPX, TCX or FIT file into a stats overlay video: pace, heart rate, map and elevation over your own footage. Free, runs in your browser."><meta property="og:url" content="https://triven.fit/overlay"><meta property="og:image" content="https://triven.fit/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Triven"><meta property="og:title" content="Free GPX overlay video maker · Triven"><meta property="og:description" content="Free GPX overlay maker: turn a GPX, TCX or FIT file from Garmin, Coros or Apple Watch into a stats overlay video with pace, heart rate, map and elevation."><meta property="og:url" content="https://triven.fit/overlay"><meta property="og:image" content="https://triven.fit/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&family=Barlow+Condensed:wght@500;700&family=Oswald:wght@500;700&family=Bebas+Neue&family=Roboto+Mono:wght@500;700&family=Montserrat:wght@600;800&family=Rajdhani:wght@600;700&family=Orbitron:wght@600;800&family=Teko:wght@500;600&family=Archivo+Black&family=Playfair+Display:wght@700&display=swap">
@@ -91,7 +91,11 @@ input[type=checkbox]{width:18px;height:18px;accent-color:#2fb36b}
 .tvh nav{display:flex;gap:14px;margin-left:auto;align-items:center;flex-wrap:wrap}.tvh nav a{opacity:.75}.tvh nav a:hover,.tvh nav a[aria-current]{opacity:1}
 .tvh .open{background:#1f9d55;color:#fff;padding:6px 12px;border-radius:8px;opacity:1}
 main{min-height:calc(100vh - 96px)!important}
-</style></head><body>
+.about{border:0!important;max-width:860px;margin:0 auto;padding:36px 20px 56px;font-size:16px;line-height:1.65}
+.about h2{font-size:24px;margin:0 0 10px}.about h3{font-size:18px;margin:26px 0 6px}.about ul,.about ol{padding-left:22px}.about li{margin:4px 0}.about a{color:inherit}
+.tvf{border-top:1px solid var(--line);padding:16px 20px;font-size:13px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.tvf a{color:inherit}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Triven Overlay studio", "url": "https://triven.fit/overlay", "description": "Free GPX overlay maker: turn a GPX, TCX or FIT file from Garmin, Coros or Apple Watch into a stats overlay video with pace, heart rate, map and elevation.", "applicationCategory": "SportsApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "featureList": ["Reads GPX, TCX and FIT files", "Pace, speed, distance, heart rate, power, cadence, elevation and time panels", "Route map and elevation profile", "Drag-and-drop layout with fonts, colours and a logo", "Transparent WebM or MP4 export", "Speed-up for time-lapse footage"], "publisher": {"@type": "Organization", "name": "Triven", "url": "https://triven.fit/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the GPX overlay maker free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free with no account, watermark or sign-up."}}, {"@type": "Question", "name": "Is my activity file uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs in your browser, so your route never leaves your device."}}, {"@type": "Question", "name": "Which files does it read?", "acceptedAnswer": {"@type": "Answer", "text": "GPX, TCX and FIT files from Garmin, Coros, Wahoo, Suunto, Apple Watch, Strava and intervals.icu."}}]}]}</script>
+</head><body>
 <div class="tvh"><a class="home" href="/"><img src="logo.svg" alt="">TRIVEN</a><nav><a href="/overlay" aria-current=page>Overlay studio</a><a href="/editor">File editor</a><a href="/help">Help</a><a class="open" href="/">Open Triven</a></nav></div>
 <header><div class="hd"><h1>Overlay studio</h1><p>Turn an exercise file into a stats overlay video</p></div></header>
 <main>
@@ -198,6 +202,19 @@ main{min-height:calc(100vh - 96px)!important}
  </section>
 </aside>
 </main>
+<section class="about"><h2>A free GPX overlay video maker</h2>
+<p>Overlay studio turns the data from your run, ride or swim into a video of live stats you can lay over your own footage, like the telemetry overlays on action-camera and race videos. Open a GPX, TCX or FIT file from a Garmin, Coros, Wahoo, Suunto or Apple Watch (or one exported from Strava or intervals.icu), choose what to show, and export.</p>
+<h3>What you can show</h3>
+<ul><li>Pace, speed, distance, elapsed time and clock time</li><li>Heart rate (with zones), power, cadence and elevation, when your file has them</li><li>A route map with your position moving along it, and an elevation profile</li></ul>
+<p>Drag each panel around the preview and resize it, pick fonts and colours, add your logo, and choose landscape, portrait (for Instagram Reels and TikTok) or square. Trim to the part you filmed, and speed it up to match time-lapse or hyperlapse footage.</p>
+<h3>How to use it</h3>
+<ol><li>Click <b>Open GPX, TCX or FIT</b>, or try the sample run.</li><li>Set the start and end to match your footage.</li><li>Export a transparent WebM, or an MP4 on a solid colour you can key out, and put it on the track above your video in your editor (CapCut, Premiere, DaVinci Resolve, Final Cut or iMovie).</li></ol>
+<h3>Questions</h3>
+<p><b>Is it free?</b> Yes, with no account, watermark or sign-up.</p>
+<p><b>Is my file uploaded?</b> No. Everything runs in your browser, so your route never leaves your device.</p>
+<p><b>Where do I get a GPX file?</b> In Garmin Connect, open the activity, click the gear icon and choose Export to GPX (or Export Original for FIT). Strava, Coros and intervals.icu all have an export option on the activity page.</p>
+<p><b>I already log my training in Triven.</b> Use <b>Share to Instagram</b> on any activity to put a map or flyby straight over a video, without exporting anything. <a href="/">Triven</a> is a free training log for swimming, cycling, running and multisport.</p></section>
+<footer class="tvf"><a href="/">Triven</a><a href="/overlay">Overlay studio</a><a href="/editor">File editor</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 <script>"use strict";
 var WebMMuxer = (() => {
   var __defProp = Object.defineProperty;

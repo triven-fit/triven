@@ -1,10 +1,10 @@
 // Relays: separate activities from people who follow each other, shown as one race.
 // Each person's activity stays theirs (totals, bests, load); the relay is a shared view on top.
-import { garminNote } from './garmin.js?v=1797538429';
-import { sb, state, toast, avatarEl, raceFlag } from './main.js?v=1797538429';
-import { drawRouteMap } from './mapcanvas.js?v=1797538429';
-import * as U from './units.js?v=1797538429';
-import { openModal } from './edit.js?v=1797538429';
+import { garminNote } from './garmin.js?v=1797539003';
+import { sb, state, toast, avatarEl, raceFlag } from './main.js?v=1797539003';
+import { drawRouteMap } from './mapcanvas.js?v=1797539003';
+import * as U from './units.js?v=1797539003';
+import { openModal } from './edit.js?v=1797539003';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => k != null && e.append(k)); return e; };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

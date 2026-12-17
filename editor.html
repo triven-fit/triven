@@ -2,10 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Activity file editor · Triven</title>
-<meta name="description" content="Crop, join and split GPX, TCX and FIT activity files, then save as GPX, TCX or FIT. Free, runs in your browser, files never uploaded.">
+<title>GPX, TCX &amp; FIT file editor: crop, join, split · Triven</title>
+<meta name="description" content="Free GPX editor: crop, merge and split GPX, TCX and FIT files from Garmin, Coros or Apple Watch, then save as GPX, TCX or FIT. Nothing is uploaded.">
 <link rel="canonical" href="https://triven.fit/editor">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Triven"><meta property="og:title" content="Activity file editor · Triven"><meta property="og:description" content="Crop, join and split GPX, TCX and FIT activity files, then save as GPX, TCX or FIT. Free, runs in your browser, files never uploaded."><meta property="og:url" content="https://triven.fit/editor"><meta property="og:image" content="https://triven.fit/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Triven"><meta property="og:title" content="GPX, TCX &amp; FIT file editor: crop, join, split · Triven"><meta property="og:description" content="Free GPX editor: crop, merge and split GPX, TCX and FIT files from Garmin, Coros or Apple Watch, then save as GPX, TCX or FIT. Nothing is uploaded."><meta property="og:url" content="https://triven.fit/editor"><meta property="og:image" content="https://triven.fit/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap">
@@ -76,7 +76,11 @@ section{padding:16px 0;border-bottom:1px solid var(--line)}section:last-child{bo
 .tvh nav{display:flex;gap:14px;margin-left:auto;align-items:center;flex-wrap:wrap}.tvh nav a{opacity:.75}.tvh nav a:hover,.tvh nav a[aria-current]{opacity:1}
 .tvh .open{background:#1f9d55;color:#fff;padding:6px 12px;border-radius:8px;opacity:1}
 main{min-height:calc(100vh - 96px)!important}
-</style></head><body>
+.about{border:0!important;max-width:860px;margin:0 auto;padding:36px 20px 56px;font-size:16px;line-height:1.65}
+.about h2{font-size:24px;margin:0 0 10px}.about h3{font-size:18px;margin:26px 0 6px}.about ul,.about ol{padding-left:22px}.about li{margin:4px 0}.about a{color:inherit}
+.tvf{border-top:1px solid var(--line);padding:16px 20px;font-size:13px;color:var(--mut);display:flex;gap:16px;flex-wrap:wrap;justify-content:center}.tvf a{color:inherit}
+</style><script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Triven Activity file editor", "url": "https://triven.fit/editor", "description": "Free GPX editor: crop, merge and split GPX, TCX and FIT files from Garmin, Coros or Apple Watch, then save as GPX, TCX or FIT. Nothing is uploaded.", "applicationCategory": "SportsApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "featureList": ["Crop the start and end of an activity", "Join (merge) several activities into one", "Split an activity at any point", "Keep or remove the gaps between files", "Save as GPX, TCX or FIT", "Keeps heart rate, cadence, power and elevation"], "publisher": {"@type": "Organization", "name": "Triven", "url": "https://triven.fit/"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the GPX editor free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free with no account or sign-up."}}, {"@type": "Question", "name": "Are my files uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Everything runs in your browser and your files never leave your device."}}, {"@type": "Question", "name": "Can it merge a FIT file with a GPX file?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Mix GPX, TCX and FIT files and save the result in whichever format you need."}}]}]}</script>
+</head><body>
 <div class="tvh"><a class="home" href="/"><img src="logo.svg" alt="">TRIVEN</a><nav><a href="/overlay">Overlay studio</a><a href="/editor" aria-current=page>File editor</a><a href="/help">Help</a><a class="open" href="/">Open Triven</a></nav></div>
 <header><div class="hd"><h1>Activity file editor</h1><p>Crop, join and split GPX, TCX and FIT files</p></div></header>
 <main>
@@ -118,6 +122,20 @@ main{min-height:calc(100vh - 96px)!important}
  </section>
 </aside>
 </main>
+<section class="about"><h2>Crop, join and split activity files</h2>
+<p>The activity file editor fixes the everyday problems with exercise files from a Garmin, Coros, Wahoo, Suunto or Apple Watch: a run you forgot to stop, a ride split in two by a café stop or a flat battery, or a race and its warm-up recorded as one activity.</p>
+<ul><li><b>Crop:</b> drag the handles to cut off the start or end, such as the drive home you forgot to stop recording.</li>
+<li><b>Join (merge):</b> add several files to make one activity, keeping the real break between them or closing it up.</li>
+<li><b>Split:</b> click the graph to cut an activity into parts, for example the warm-up, the race and the cool-down.</li>
+<li><b>Convert:</b> save the result as GPX, TCX or FIT, with heart rate, cadence, power and elevation kept.</li></ul>
+<h3>How to use it</h3>
+<ol><li>Click <b>Add files</b> and choose one or more GPX, TCX or FIT files, or try the two sample rides.</li><li>Crop, reorder or split them, and check the result on the map.</li><li>Choose a format and click <b>Save</b>. Several parts download together as a zip.</li></ol>
+<p>Then upload the new file to Garmin Connect, Strava, intervals.icu or <a href="/">Triven</a>, and delete the original there so it isn't counted twice.</p>
+<h3>Questions</h3>
+<p><b>Is it free?</b> Yes, with no account or sign-up.</p>
+<p><b>Is my file uploaded?</b> No. Everything runs in your browser and your files never leave your device.</p>
+<p><b>Can it merge a FIT file with a GPX file?</b> Yes. Mix any of the three formats and save in whichever you need.</p></section>
+<footer class="tvf"><a href="/">Triven</a><a href="/overlay">Overlay studio</a><a href="/editor">File editor</a><a href="/help">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 <script>
 {
 const $=i=>document.getElementById(i);
