@@ -1,6 +1,6 @@
 // Your data: download everything as a zip, or delete the account and all of it.
-import { deviceLabel } from './garmin.js?v=1797099899';
-import { sb, state, toast, JSZip } from './main.js?v=1797099899';
+import { deviceLabel } from './garmin.js?v=1797538429';
+import { sb, state, toast, JSZip } from './main.js?v=1797538429';
 
 const $ = id => document.getElementById(id);
 const BUCKETS = ['activity-files', 'activity-streams', 'activity-media', 'avatars'];

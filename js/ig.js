@@ -1,11 +1,11 @@
 // One-tap Instagram image: route over a map (or your photo, or transparent sticker), activity type, title and stats.
-import { drawRouteMap } from './mapcanvas.js?v=1797099899';
-import { envLabel } from './process.js?v=1797099899';
-import { mainDevice } from './garmin.js?v=1797099899';
-import * as U from './units.js?v=1797099899';
-import { openModal } from './edit.js?v=1797099899';
-import { toast } from './main.js?v=1797099899';
-import { flybyPoints, flybySupported, flybyLength, renderFlyby, FLYBY_MAX, makePainter, overlayVideo, clipLength } from './flyby.js?v=1797099899';
+import { drawRouteMap } from './mapcanvas.js?v=1797538429';
+import { envLabel } from './process.js?v=1797538429';
+import { mainDevice } from './garmin.js?v=1797538429';
+import * as U from './units.js?v=1797538429';
+import { openModal } from './edit.js?v=1797538429';
+import { toast } from './main.js?v=1797538429';
+import { flybyPoints, flybySupported, flybyLength, renderFlyby, FLYBY_MAX, makePainter, overlayVideo, clipLength } from './flyby.js?v=1797538429';
 
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); kids.forEach(k => { if (k != null && k !== false) e.append(k); }); return e; };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
